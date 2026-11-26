@@ -13,25 +13,35 @@
         </div>
 
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
-            <div class="flex flex-col md:flex-row gap-4 justify-between">
+            <form action="{{ route('admin.brands') }}" method="GET"
+                class="flex flex-col md:flex-row gap-4 justify-between">
                 <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto">
                     <div class="relative w-full md:w-64">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3">
                             <i class="fa-solid fa-search text-gray-400"></i>
                         </span>
-                        <input type="text"
+                        <input type="text" name="search"
                             class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                            placeholder="Search brand...">
+                            placeholder="Search brand..." value="{{ request('search') }}">
                     </div>
 
-                    <select
+                    <select name="status" onchange="this.form.submit()"
                         class="w-full md:w-40 border px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-primary bg-white text-gray-600">
                         <option value="">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
+                        <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                        <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive
+                        </option>
                     </select>
+
+                    @if (request('search') || request('status'))
+                        <a href="{{ route('admin.brands') }}"
+                            class="text-sm text-gray-500 hover:text-gray-700 transition flex items-center gap-2">
+                            <i class="fa-solid fa-xmark"></i> Clear Filters
+                        </a>
+                    @endif
                 </div>
-            </div>
+                <button type="submit" class="hidden">Apply</button>
+            </form>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -159,7 +169,8 @@
                                 </h3>
                                 <div class="mt-2">
                                     <p class="text-sm text-gray-500">Are you sure you want to delete <strong
-                                            id="delete-brand-name" class="text-gray-800">this brand</strong>? All of its
+                                            id="delete-brand-name" class="text-gray-800">this brand</strong>? All of
+                                        its
                                         data will be permanently removed. This action cannot be undone.</p>
                                 </div>
                             </div>

@@ -16,7 +16,14 @@ class AdminController extends Controller
 
     public function brands()
     {
-        $brands = Brand::orderBy('id', 'DESC')->paginate(10);
+        $query = Brand::query();
+        if ($search = request('search')) {
+            $query->where('name', 'like', "%{$search}%");
+        }
+        if ($status = request('status')) {
+            $query->where('status', $status == 'active' ? 1 : 0);
+        }
+        $brands = $query->orderBy('id', 'DESC')->paginate(10)->withQueryString();
         return view('admin.brands', compact('brands'));
     }
 
