@@ -149,22 +149,56 @@
                             class="absolute -top-2 -right-2 bg-primary text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">3</span>
                     </a>
 
+
                     <div class="relative">
-                        <button id="mobile-avatar-button" class="text-xl hover:text-primary focus:outline-none">
-                            <i class="fa-regular fa-user"></i>
+                        <button id="mobile-avatar-button"
+                            class="flex items-center justify-center w-9 h-9 bg-blue-600 text-white rounded-full font-bold uppercase text-base shadow-sm hover:bg-blue-700 transition focus:outline-none"
+                            aria-label="User menu" aria-expanded="false" aria-controls="avatar-submenu-mobile">
+
+                            @auth
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                            @else
+                                <i class="fa-regular fa-user"></i>
+                            @endauth
                         </button>
 
                         <ul id="avatar-submenu-mobile"
                             class="absolute right-0 mt-3 w-44 bg-white border border-gray-100 shadow-xl py-2 rounded-lg hidden z-[100]">
-                            <li><a href="my-account.php"
-                                    class="block px-4 py-2 hover:bg-gray-100 text-sm text-gray-700">My Account</a></li>
-                            <li><a href="checkout.php"
-                                    class="block px-4 py-2 hover:bg-gray-100 text-sm text-gray-700">Checkout</a></li>
-                            <li class="border-t border-gray-50 mt-1">
-                                <a href="login.php"
-                                    class="block px-4 py-2 hover:bg-gray-100 text-sm font-bold text-primary">Sign
-                                    In</a>
-                            </li>
+
+                            @guest
+                                <li>
+                                    <a href="{{ route('login') }}"
+                                        class="block px-4 py-2 hover:bg-gray-100 text-sm text-gray-700">
+                                        Sign In
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('register') }}"
+                                        class="block px-4 py-2 hover:bg-gray-100 text-sm text-gray-700">
+                                        Sign Up
+                                    </a>
+                                </li>
+                            @else
+                                <li>
+                                    <a href="{{ Auth::user()->utype === 'ADM' ? route('admin.index') : route('users.index') }}"
+                                        class="block px-4 py-2 hover:bg-gray-100 text-sm text-gray-700">
+                                        My Account
+                                    </a>
+                                </li>
+
+                                <li class="border-t border-gray-100 mt-1">
+                                    <a href="{{ route('logout') }}"
+                                        onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();"
+                                        class="block px-4 py-2 hover:bg-gray-100 text-sm text-red-600">
+                                        Sign Out
+                                    </a>
+
+                                    <form id="mobile-logout-form" action="{{ route('logout') }}" method="POST"
+                                        class="hidden">
+                                        @csrf
+                                    </form>
+                                </li>
+                            @endguest
                         </ul>
                     </div>
                 </div>
@@ -285,38 +319,74 @@
             const $$ = (selector) => document.querySelectorAll(selector);
 
             // --- 1. UI Toggles (Mobile Menu & Avatar) ---
-            const toggleUI = (btnId, menuId, overlayId = null) => {
-                const btn = $(btnId);
-                const menu = $(menuId);
-                const overlay = overlayId ? $(overlayId) : null;
 
-                if (!btn || !menu) return;
+            // --- 1. UI Toggles (Mobile Menu & Avatar) ---
+            const mobileMenuBtn = $('mobile-menu-btn');
+            const mobileSidebar = $('mobile-sidebar');
+            const closeMenuBtn = $('close-menu-btn');
+            const menuOverlay = $('menu-overlay');
 
-                const toggle = () => {
-                    menu.classList.toggle('-translate-x-full');
-                    menu.classList.toggle('hidden'); // For avatar type menus
-                    if (overlay) overlay.classList.toggle('hidden');
+            const avatarButton = $('mobile-avatar-button');
+            const avatarMenu = $('avatar-submenu-mobile');
+
+            // Mobile Sidebar
+            if (mobileMenuBtn && mobileSidebar && menuOverlay) {
+                const openSidebar = () => {
+                    mobileSidebar.classList.remove('-translate-x-full');
+                    menuOverlay.classList.remove('hidden');
                 };
 
-                btn.addEventListener('click', (e) => {
+                const closeSidebar = () => {
+                    mobileSidebar.classList.add('-translate-x-full');
+                    menuOverlay.classList.add('hidden');
+                };
+
+                mobileMenuBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    toggle();
-                });
 
-                // Specific for mobile sidebar close button
-                if ($(btnId === 'mobile-menu-btn' ? 'close-menu-btn' : null)) {
-                    $('close-menu-btn').addEventListener('click', toggle);
-                }
-
-                // Close when clicking outside
-                document.addEventListener('click', (e) => {
-                    if (!menu.contains(e.target) && !btn.contains(e.target)) {
-                        menu.classList.add('-translate-x-full');
-                        menu.classList.add('hidden');
-                        if (overlay) overlay.classList.add('hidden');
+                    if (mobileSidebar.classList.contains('-translate-x-full')) {
+                        openSidebar();
+                    } else {
+                        closeSidebar();
                     }
                 });
-            };
+
+                if (closeMenuBtn) {
+                    closeMenuBtn.addEventListener('click', closeSidebar);
+                }
+
+                menuOverlay.addEventListener('click', closeSidebar);
+            }
+
+            // Mobile Avatar Dropdown
+            if (avatarButton && avatarMenu) {
+                const closeAvatarMenu = () => {
+                    avatarMenu.classList.add('hidden');
+                    avatarButton.setAttribute('aria-expanded', 'false');
+                };
+
+                const toggleAvatarMenu = () => {
+                    const isHidden = avatarMenu.classList.contains('hidden');
+
+                    avatarMenu.classList.toggle('hidden');
+                    avatarButton.setAttribute('aria-expanded', String(isHidden));
+                };
+
+                avatarButton.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleAvatarMenu();
+                });
+
+                avatarMenu.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!avatarMenu.contains(e.target) && !avatarButton.contains(e.target)) {
+                        closeAvatarMenu();
+                    }
+                });
+            }
 
             toggleUI('mobile-menu-btn', 'mobile-sidebar', 'menu-overlay');
             toggleUI('mobile-avatar-button', 'avatar-submenu-mobile');

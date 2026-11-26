@@ -6,7 +6,7 @@
                 <h1 class="text-2xl font-bold text-gray-800">Brands</h1>
                 <p class="text-sm text-gray-500">Manage product brands and partners</p>
             </div>
-            <a href="brand-add.php"
+            <a href="{{ route('admin.brand-add') }}"
                 class="bg-primary hover:bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition flex items-center gap-2 shadow-sm">
                 <i class="fa-solid fa-plus"></i> Add New Brand
             </a>
@@ -55,7 +55,7 @@
                                 <td class="px-6 py-4">
                                     <div
                                         class="w-12 h-12 bg-gray-50 rounded-lg flex items-center justify-center border">
-                                        <img src="{{ asset('uploads/brands/') }}/{{ $brand->image }}"
+                                        <img src="{{ asset('uploads/brands/thumbnails') }}/{{ $brand->image }}"
                                             class="max-w-[30px] max-h-[30px] object-contain" alt="{{ $brand->name }}"
                                             onerror="this.src='https://placehold.co/40x40?text=B'">
                                     </div>
