@@ -6,7 +6,7 @@
                 <h1 class="text-2xl font-bold text-gray-800">Brands</h1>
                 <p class="text-sm text-gray-500">Manage product brands and partners</p>
             </div>
-            <a href="{{ route('admin.brand-add') }}"
+            <a href="{{ route('admin.brand.add') }}"
                 class="bg-primary hover:bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition flex items-center gap-2 shadow-sm">
                 <i class="fa-solid fa-plus"></i> Add New Brand
             </a>
@@ -35,6 +35,11 @@
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            @if (session('success'))
+                <div class="px-6 py-4 bg-green-100 text-green-700 text-sm rounded-tl-xl rounded-tr-xl">
+                    {{ session('success') }}
+                </div>
+            @endif
             <div class="overflow-x-auto">
                 <table class="w-full text-left whitespace-nowrap">
                     <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-semibold">
@@ -79,11 +84,11 @@
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <button
+                                        <a href="{{ route('admin.brand.edit', ['id' => $brand->id]) }}"
                                             class="w-8 h-8 rounded-full hover:bg-gray-100 text-blue-500 transition flex items-center justify-center"
                                             title="Edit">
                                             <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
+                                        </a>
                                         <button
                                             class="w-8 h-8 rounded-full hover:bg-gray-100 text-red-500 transition flex items-center justify-center"
                                             onclick="deleteBrand(this, '{{ $brand->name }}', {{ $brand->id }})"

@@ -15,12 +15,20 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Brand Name *</label>
                         <input type="text" id="name" name="name" placeholder="e.g. Samsung"
-                            class="w-full border px-4 py-2 rounded-lg outline-none focus:ring-1 focus:ring-primary">
+                            class="w-full border px-4 py-2 rounded-lg outline-none focus:ring-1 focus:ring-primary"
+                            value="{{ old('name') }}" required>
+                        @error('name')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Brand Slug</label>
                         <input type="text" id="slug" name="slug" placeholder="samsung"
-                            class="w-full border px-4 py-2 rounded-lg bg-gray-50 outline-none">
+                            class="w-full border px-4 py-2 rounded-lg bg-gray-50 outline-none"
+                            value="{{ old('slug') }}" required>
+                        @error('slug')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -60,6 +68,9 @@
 
                     <div class="flex justify-between items-center mt-2">
                         <p id="file-info" class="text-xs text-gray-500"></p>
+                        @error('image')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
 
                         <button type="button" id="remove-logo-btn"
                             class="hidden text-xs text-red-500 hover:text-red-700">

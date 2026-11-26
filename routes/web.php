@@ -26,8 +26,10 @@ Route::middleware('auth')->group(function () {
 Route::middleware([AuthAdmin::class])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
     Route::get('/admin/brands', [AdminController::class, 'brands'])->name('admin.brands');
-    Route::get('/admin/brand-add', [AdminController::class, 'brandAdd'])->name('admin.brand-add');
-    Route::post('/admin/brands', [AdminController::class, 'brandStore'])->name('admin.brands.store');
+    Route::get('/admin/brand-add', [AdminController::class, 'brandAdd'])->name('admin.brand.add');
+    Route::post('/admin/brand-store', [AdminController::class, 'brandStore'])->name('admin.brand.store');
+    Route::get('/admin/brand-edit/{id}', [AdminController::class, 'brandEdit'])->name('admin.brand.edit');
+    Route::put('/admin/brand-update/{id}', [AdminController::class, 'brandUpdate'])->name('admin.brand.update');
 });
 
 require __DIR__ . '/auth.php';
