@@ -30,6 +30,7 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::post('/admin/brand-store', [AdminController::class, 'brandStore'])->name('admin.brand.store');
     Route::get('/admin/brand-edit/{id}', [AdminController::class, 'brandEdit'])->name('admin.brand.edit');
     Route::put('/admin/brand-update/{id}', [AdminController::class, 'brandUpdate'])->name('admin.brand.update');
+    Route::delete('/admin/brand-delete/{id}', [AdminController::class, 'brandDelete'])->name('admin.brand.delete');
 });
 
 require __DIR__ . '/auth.php';

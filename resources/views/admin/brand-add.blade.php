@@ -8,7 +8,7 @@
             </a>
         </div>
         <div class="max-w-3xl mx-auto">
-            <form action="{{ route('admin.brands.store') }}" method="POST"
+            <form action="{{ route('admin.brand.store') }}" method="POST"
                 class="bg-white rounded-xl shadow-sm border border-gray-100 p-8 space-y-6" enctype="multipart/form-data">
                 @csrf
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
