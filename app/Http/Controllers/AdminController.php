@@ -138,4 +138,35 @@ class AdminController extends Controller
         $categories = $query->orderBy('id', 'DESC')->paginate(10)->withQueryString();
         return view('admin.categories', compact('categories'));
     }
+
+    public function categoryAdd()
+    {
+        return view('admin.category-add');
+    }
+
+    public function categoryStore(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:categories,slug',
+            'image' => 'required|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'status' => 'nullable|boolean',
+        ]);
+
+        $category = new Category();
+        $category->name = $request->name;
+        $category->slug = $request->slug ? Str::slug($request->slug) : Str::slug($request->name);
+        $category->status = $request->boolean('status');
+
+        if ($request->hasFile('image')) {
+            $imageName = time() . '_' . uniqid() . '.' . $request->image->extension();
+            $this->generateThumbnailImage($request->image, $imageName, 'uploads/categories', 124, 124);
+            $request->image->move(public_path('uploads/categories'), $imageName);
+            $category->image = $imageName;
+        }
+
+        $category->save();
+
+        return redirect()->route('admin.categories')->with('success', 'Category added successfully.');
+    }
 }
