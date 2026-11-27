@@ -205,4 +205,15 @@ class AdminController extends Controller
 
         return redirect()->route('admin.categories')->with('success', 'Category updated successfully.');
     }
+
+    public function categoryDelete($id)
+    {
+        $category = Category::findOrFail($id);
+        if ($category->image) {
+            @unlink(public_path('uploads/categories/' . $category->image));
+            @unlink(public_path('uploads/categories/thumbnails/' . $category->image));
+        }
+        $category->delete();
+        return redirect()->route('admin.categories')->with('success', 'Category deleted successfully.');
+    }
 }
