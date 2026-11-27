@@ -58,6 +58,7 @@
                             <th class="px-6 py-4">Logo</th>
                             <th class="px-6 py-4">Category Name</th>
                             <th class="px-6 py-4">Slug</th>
+                            <th class="px-6 py-4">Parent Category</th>
                             <th class="px-6 py-4">Products</th>
                             <th class="px-6 py-4">Status</th>
                             <th class="px-6 py-4 text-right">Action</th>
@@ -80,6 +81,15 @@
                                     <span class="font-semibold text-gray-800">{{ $category->name }}</span>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-600">{{ $category->slug }}</td>
+                                <td class="px-6 py-4">
+                                    @if ($category->parent)
+                                        <span
+                                            class="bg-gray-100 text-gray-700 px-2.5 py-1 rounded text-xs font-semibold">{{ $category->parent->name }}</span>
+                                    @else
+                                        <span
+                                            class="bg-gray-100 text-gray-700 px-2.5 py-1 rounded text-xs font-semibold">-</span>
+                                    @endif
+                                </td>
                                 <td class="px-6 py-4">
                                     <span
                                         class="bg-blue-50 text-blue-700 px-2 py-1 rounded text-xs font-semibold">0</span>

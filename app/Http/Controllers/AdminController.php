@@ -141,7 +141,8 @@ class AdminController extends Controller
 
     public function categoryAdd()
     {
-        return view('admin.category-add');
+        $parentCategories = Category::where('parent_id', null)->orderBy('name', 'ASC')->get();
+        return view('admin.category-add', compact('parentCategories'));
     }
 
     public function categoryStore(Request $request)
@@ -149,6 +150,7 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:categories,slug',
+            'parent_id' => 'nullable|exists:categories,id',
             'image' => 'required|image|mimes:png,jpg,jpeg,webp|max:2048',
             'status' => 'nullable|boolean',
         ]);
@@ -156,6 +158,7 @@ class AdminController extends Controller
         $category = new Category();
         $category->name = $request->name;
         $category->slug = $request->slug ? Str::slug($request->slug) : Str::slug($request->name);
+        $category->parent_id = $request->parent_id;
         $category->status = $request->boolean('status');
 
         if ($request->hasFile('image')) {
@@ -173,7 +176,8 @@ class AdminController extends Controller
     public function categoryEdit($id)
     {
         $category = Category::findOrFail($id);
-        return view('admin.category-edit', compact('category'));
+        $parentCategories = Category::where('parent_id', null)->where('id', '!=', $id)->orderBy('name', 'ASC')->get();
+        return view('admin.category-edit', compact('category', 'parentCategories'));
     }
 
     public function categoryUpdate(Request $request, $id)
@@ -181,6 +185,7 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:categories,slug,' . $id,
+            'parent_id' => 'nullable|exists:categories,id',
             'image' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
             'status' => 'nullable|boolean',
         ]);
@@ -188,6 +193,7 @@ class AdminController extends Controller
         $category = Category::findOrFail($id);
         $category->name = $request->name;
         $category->slug = $request->slug ? Str::slug($request->slug) : Str::slug($request->name);
+        $category->parent_id = $request->parent_id;
         $category->status = $request->boolean('status');
 
         if ($request->hasFile('image')) {
