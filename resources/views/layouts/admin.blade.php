@@ -66,7 +66,7 @@
 
                     <p class="px-4 text-xs font-semibold text-gray-300 uppercase mt-4 mb-2">Management</p>
 
-                    <a href="products.php"
+                    <a href="{{ route('admin.products') }}"
                         class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                         <i class="fa-solid fa-box w-5 text-center"></i>
                         <span>Products</span>
@@ -202,6 +202,45 @@
         });
     </script>
     @stack('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const nameInput = document.getElementById('name');
+            const slugInput = document.getElementById('slug');
+
+            if (!nameInput || !slugInput) return;
+
+            let slugManuallyEdited = false;
+
+            // Generate slug dari brand name
+            function generateSlug(text) {
+                return text
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[^a-z0-9\s-]/g, '')
+                    .replace(/[\s-]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+            }
+
+            // Deteksi apakah slug diedit secara manual
+            slugInput.addEventListener('input', function() {
+                slugManuallyEdited = true;
+            });
+
+            // Reset manual edit jika slug dikosongkan
+            slugInput.addEventListener('input', function() {
+                if (this.value.trim() === '') {
+                    slugManuallyEdited = false;
+                }
+            });
+
+            // Generate slug otomatis saat nama brand diketik
+            nameInput.addEventListener('input', function() {
+                if (!slugManuallyEdited) {
+                    slugInput.value = generateSlug(this.value);
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

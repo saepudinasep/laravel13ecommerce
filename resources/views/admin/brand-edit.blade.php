@@ -26,7 +26,7 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Brand Slug</label>
                         <input type="text" id="slug" name="slug" placeholder="samsung"
                             class="w-full border px-4 py-2 rounded-lg bg-gray-50 outline-none"
-                            value="{{ $brand->slug }}" required>
+                            value="{{ old('slug', $brand->slug) }}" required>
                         @error('slug')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
