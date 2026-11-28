@@ -112,14 +112,15 @@
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <a href="product-edit.php"
+                                        <a href="{{ route('admin.product.edit', ['id' => $product->id]) }}"
                                             class="w-8 h-8 rounded-full hover:bg-gray-100 text-blue-500 transition flex items-center justify-center"
                                             title="Edit">
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </a>
                                         <button
                                             class="w-8 h-8 rounded-full hover:bg-gray-100 text-red-500 transition flex items-center justify-center"
-                                            onclick="deleteProduct(this, 'Samsung', 101)" title="Delete">
+                                            onclick="deleteProduct(this, '{{ $product->name }}', {{ $product->id }})"
+                                            title="Delete">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
                                     </div>
