@@ -207,4 +207,32 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products')->with('success', 'Product updated successfully.');
     }
+
+    public function productDelete($id)
+    {
+        $product = Product::findOrFail($id);
+
+        if ($product->image && File::exists(public_path('uploads/products/' . $product->image))) {
+            @unlink(public_path('uploads/products/' . $product->image));
+        }
+        if ($product->image && File::exists(public_path('uploads/products/thumbnails/' . $product->image))) {
+            @unlink(public_path('uploads/products/thumbnails/' . $product->image));
+        }
+
+        if ($product->images) {
+            $gallery_images = explode(',', $product->images);
+            foreach ($gallery_images as $galleryImage) {
+                if ($galleryImage && File::exists(public_path('uploads/products/' . $galleryImage))) {
+                    @unlink(public_path('uploads/products/' . $galleryImage));
+                }
+                if ($galleryImage && File::exists(public_path('uploads/products/thumbnails/' . $galleryImage))) {
+                    @unlink(public_path('uploads/products/thumbnails/' . $galleryImage));
+                }
+            }
+        }
+
+        $product->delete();
+
+        return redirect()->route('admin.products')->with('success', 'Product deleted successfully.');
+    }
 }
