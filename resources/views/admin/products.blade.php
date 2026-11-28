@@ -19,39 +19,88 @@
         </div>
 
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
-            <div class="flex flex-col md:flex-row gap-4 justify-between">
-                <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto">
-                    <div class="relative w-full md:w-64">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3">
-                            <i class="fa-solid fa-search text-gray-400"></i>
-                        </span>
-                        <input type="text"
-                            class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                            placeholder="Search product name...">
+            <form method="GET" action="{{ route('admin.products') }}" id="filterForm">
+
+                <div class="flex flex-col lg:flex-row gap-4 justify-between">
+
+                    <div class="flex flex-col md:flex-row gap-4 w-full">
+
+                        {{-- Search --}}
+                        <div class="relative w-full md:w-64">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                <i class="fa-solid fa-search text-gray-400"></i>
+                            </span>
+
+                            <input type="text" name="search" id="searchInput" value="{{ request('search') }}"
+                                class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                                placeholder="Search product name or SKU...">
+                        </div>
+
+                        {{-- Category Filter --}}
+                        <select name="category" id="categoryFilter"
+                            class="w-full md:w-48 border px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-primary bg-white text-gray-600">
+
+                            <option value="">All Categories</option>
+
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}"
+                                    {{ request('category') == $category->id ? 'selected' : '' }}>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+
+                        </select>
+
+                        {{-- Brand Filter --}}
+                        <select name="brand" id="brandFilter"
+                            class="w-full md:w-48 border px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-primary bg-white text-gray-600">
+
+                            <option value="">All Brands</option>
+
+                            @foreach ($brands as $brand)
+                                <option value="{{ $brand->id }}"
+                                    {{ request('brand') == $brand->id ? 'selected' : '' }}>
+                                    {{ $brand->name }}
+                                </option>
+                            @endforeach
+
+                        </select>
+
+                        {{-- Status Filter --}}
+                        <select name="status" id="statusFilter"
+                            class="w-full md:w-40 border px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-primary bg-white text-gray-600">
+
+                            <option value="">All Status</option>
+                            <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>
+                                Published
+                            </option>
+                            <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>
+                                Draft
+                            </option>
+
+                        </select>
+
+                        {{-- Clear Filters --}}
+                        @if (collect(['search', 'category', 'brand', 'status'])->contains(fn($k) => request()->filled($k)))
+                            <a href="{{ route('admin.products') }}"
+                                class="border border-gray-300 text-gray-600 hover:bg-gray-50 px-5 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                Reset
+                            </a>
+                        @endif
+
                     </div>
 
-                    <select
-                        class="w-full md:w-48 border px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-primary bg-white text-gray-600">
-                        <option value="">All Categories</option>
-                        <option value="furniture">Furniture</option>
-                        <option value="decor">Decor</option>
-                        <option value="lighting">Lighting</option>
-                    </select>
+                    {{-- Export --}}
+                    <button type="button"
+                        class="border border-gray-300 text-gray-600 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-file-export"></i>
+                        Export
+                    </button>
 
-                    <select
-                        class="w-full md:w-40 border px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-primary bg-white text-gray-600">
-                        <option value="">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="draft">Draft</option>
-                        <option value="out">Out of Stock</option>
-                    </select>
                 </div>
 
-                <button
-                    class="border border-gray-300 text-gray-600 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-file-export"></i> Export
-                </button>
-            </div>
+            </form>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -94,12 +143,14 @@
                                                 alt="{{ $product->name }}">
                                             <div>
                                                 <p class="font-semibold text-gray-800 text-sm">{{ $product->name }}</p>
-                                                <p class="text-xs text-gray-500">SKU: {{ $product->sku }}</p>
+                                                <p class="text-xs text-gray-500">SKU: {{ $product->SKU }}</p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $product->brand->name }}</td>
-                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $product->category->name }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $product->brand?->name ?? '-' }}
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $product->category?->name ?? '-' }}
+                                    </td>
                                     <td class="px-6 py-4 text-sm font-medium text-gray-800">
                                         @if ($product->sale_price)
                                             <span
@@ -113,14 +164,13 @@
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-600">{{ $product->quantity }}</td>
                                     <td class="px-6 py-4">
-                                        <span
-                                            class="bg-green-100 text-green-700 px-2.5 py-1 rounded-full text-xs font-semibold">
-                                            @if ($product->status)
-                                                Published
-                                            @else
-                                                Draft
-                                            @endif
-                                        </span>
+                                        @if ($product->status)
+                                            <span
+                                                class="bg-green-100 text-green-700 px-2.5 py-1 rounded-full text-xs font-semibold">Published</span>
+                                        @else
+                                            <span
+                                                class="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full text-xs font-semibold">Draft</span>
+                                        @endif
                                     </td>
                                     <td class="px-6 py-4 text-right">
                                         <div class="flex items-center justify-end gap-2">
@@ -149,13 +199,23 @@
                                     <td colspan="8" class="px-6 py-12 text-center">
                                         <div class="flex flex-col items-center justify-center text-gray-500">
                                             <i class="fa-solid fa-boxes-stacked text-4xl mb-3 text-gray-300"></i>
-                                            <h3 class="text-lg font-medium text-gray-900">Products not available</h3>
-                                            <p class="text-sm mt-1">You haven't added any products to your store yet.
-                                            </p>
-                                            <a href="{{ route('admin.product.add') }}"
-                                                class="mt-4 text-primary hover:underline text-sm font-medium">
-                                                Add your first product
-                                            </a>
+                                            @if (request()->hasAny(['search', 'category', 'brand', 'status']))
+                                                <h3 class="text-lg font-medium text-gray-900">No products match your
+                                                    filters</h3>
+                                                <p class="text-sm mt-1">Try changing or resetting your search and
+                                                    filters.</p>
+                                                <a href="{{ route('admin.products') }}"
+                                                    class="mt-4 text-primary hover:underline text-sm font-medium">Reset
+                                                    filters</a>
+                                            @else
+                                                <h3 class="text-lg font-medium text-gray-900">Products not available
+                                                </h3>
+                                                <p class="text-sm mt-1">You haven't added any products to your store
+                                                    yet.</p>
+                                                <a href="{{ route('admin.product.add') }}"
+                                                    class="mt-4 text-primary hover:underline text-sm font-medium">Add
+                                                    your first product</a>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -318,6 +378,38 @@
 
             // Initial state
             updateSelectedCount();
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterForm = document.getElementById('filterForm');
+            const searchInput = document.getElementById('searchInput');
+            let searchTimeout;
+
+            // Kembalikan fokus ke search input setelah reload (jika user sedang mengetik)
+            if (sessionStorage.getItem('focusSearch') === '1') {
+                sessionStorage.removeItem('focusSearch');
+                searchInput.focus();
+                const len = searchInput.value.length;
+                searchInput.setSelectionRange(len, len);
+            }
+
+            // Live search dengan debounce
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(function() {
+                    sessionStorage.setItem('focusSearch', '1');
+                    filterForm.submit();
+                }, 500);
+            });
+
+            // Auto submit saat dropdown berubah
+            ['categoryFilter', 'brandFilter', 'statusFilter'].forEach(function(id) {
+                document.getElementById(id).addEventListener('change', function() {
+                    filterForm.submit();
+                });
+            });
         });
     </script>
 </x-admin-layout>

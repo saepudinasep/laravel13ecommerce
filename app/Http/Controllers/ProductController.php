@@ -14,10 +14,48 @@ use Illuminate\Support\Facades\File;
 
 class ProductController extends Controller
 {
-    public function products()
+    public function products(Request $request)
     {
-        $products = Product::with('category', 'brand')->orderBy('created_at', 'DESC')->paginate(10);
-        return view('admin.products', compact('products'));
+        $request->validate([
+            'search'   => 'nullable|string|max:100',
+            'category' => 'nullable|integer',
+            'brand'    => 'nullable|integer',
+            'status'   => 'nullable|in:0,1',
+        ]);
+
+        $query = Product::with(['category', 'brand']);
+
+        // Search by product name or SKU
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                    ->orWhere('SKU', 'LIKE', "%{$search}%");
+            });
+        }
+
+        // Filter by category
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->category);
+        }
+
+        // Filter by brand
+        if ($request->filled('brand')) {
+            $query->where('brand_id', $request->brand);
+        }
+
+        // Filter by status (filled() menganggap "0" sebagai terisi, jadi Draft tetap jalan)
+        if ($request->filled('status')) {
+            $query->where('status', (int) $request->status);
+        }
+
+        $products = $query->latest()->paginate(10)->withQueryString();
+
+        $categories = Category::select('id', 'name')->orderBy('name')->get();
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
+
+        return view('admin.products', compact('products', 'categories', 'brands'));
     }
 
     public function productAdd()
