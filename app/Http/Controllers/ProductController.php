@@ -19,10 +19,12 @@ class ProductController extends Controller
     public function products(Request $request)
     {
         $request->validate([
-            'search'   => 'nullable|string|max:100',
-            'category' => 'nullable|integer',
-            'brand'    => 'nullable|integer',
-            'status'   => 'nullable|in:0,1',
+            'search'     => 'nullable|string|max:100',
+            'category'   => 'nullable|integer',
+            'brand'      => 'nullable|integer',
+            'status'     => 'nullable|in:0,1',
+            'sort_by'    => 'nullable|in:name,regular_price,quantity',
+            'sort_order' => 'nullable|in:asc,desc',
         ]);
 
         $query = Product::with(['category', 'brand']);
@@ -47,12 +49,23 @@ class ProductController extends Controller
             $query->where('brand_id', $request->brand);
         }
 
-        // Filter by status (filled() menganggap "0" sebagai terisi, jadi Draft tetap jalan)
+        // Filter by status
         if ($request->filled('status')) {
             $query->where('status', (int) $request->status);
         }
 
-        $products = $query->latest()->paginate(10)->withQueryString();
+        // Sorting (kolom dibatasi lewat whitelist)
+        $sortBy    = $request->input('sort_by');
+        $sortOrder = $request->input('sort_order') === 'asc' ? 'asc' : 'desc';
+
+        if (in_array($sortBy, ['name', 'regular_price', 'quantity'], true)) {
+            $query->orderBy($sortBy, $sortOrder)
+                ->orderByDesc('id'); // urutan kedua supaya pagination stabil saat nilainya sama
+        } else {
+            $query->latest();
+        }
+
+        $products = $query->paginate(10)->withQueryString();
 
         $categories = Category::select('id', 'name')->orderBy('name')->get();
         $brands = Brand::select('id', 'name')->orderBy('name')->get();

@@ -20,7 +20,10 @@
 
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
             <form method="GET" action="{{ route('admin.products') }}" id="filterForm">
-
+                @if (request()->filled('sort_by'))
+                    <input type="hidden" name="sort_by" value="{{ request('sort_by') }}">
+                    <input type="hidden" name="sort_order" value="{{ request('sort_order') }}">
+                @endif
                 <div class="flex flex-col lg:flex-row gap-4 justify-between">
 
                     <div class="flex flex-col md:flex-row gap-4 w-full">
@@ -135,11 +138,44 @@
                                     <input type="checkbox" id="selectAll"
                                         class="rounded border-gray-300 text-primary focus:ring-primary">
                                 </th>
-                                <th class="px-6 py-4">Product Name</th>
+                                <th class="px-6 py-4">
+                                    <a href="{{ request()->fullUrlWithQuery([
+                                        'sort_by' => 'name',
+                                        'sort_order' => request('sort_by') === 'name' && request('sort_order') === 'asc' ? 'desc' : 'asc',
+                                        'page' => null,
+                                    ]) }}"
+                                        class="flex items-center gap-1 hover:text-primary transition">
+                                        Product Name
+                                        <i
+                                            class="fa-solid {{ request('sort_by') === 'name' ? (request('sort_order') === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort' }} ml-1"></i>
+                                    </a>
+                                </th>
                                 <th class="px-6 py-4">Brand</th>
                                 <th class="px-6 py-4">Category</th>
-                                <th class="px-6 py-4">Price</th>
-                                <th class="px-6 py-4">Stock</th>
+                                <th class="px-6 py-4">
+                                    <a href="{{ request()->fullUrlWithQuery([
+                                        'sort_by' => 'regular_price',
+                                        'sort_order' => request('sort_by') === 'regular_price' && request('sort_order') === 'asc' ? 'desc' : 'asc',
+                                        'page' => null,
+                                    ]) }}"
+                                        class="flex items-center gap-1 hover:text-primary transition">
+                                        Price
+                                        <i
+                                            class="fa-solid {{ request('sort_by') === 'regular_price' ? (request('sort_order') === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort' }} ml-1"></i>
+                                    </a>
+                                </th>
+                                <th class="px-6 py-4">
+                                    <a href="{{ request()->fullUrlWithQuery([
+                                        'sort_by' => 'quantity',
+                                        'sort_order' => request('sort_by') === 'quantity' && request('sort_order') === 'asc' ? 'desc' : 'asc',
+                                        'page' => null,
+                                    ]) }}"
+                                        class="flex items-center gap-1 hover:text-primary transition">
+                                        Stock
+                                        <i
+                                            class="fa-solid {{ request('sort_by') === 'quantity' ? (request('sort_order') === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort' }} ml-1"></i>
+                                    </a>
+                                </th>
                                 <th class="px-6 py-4">Status</th>
                                 <th class="no-print px-6 py-4 text-right">Action</th>
                             </tr>
@@ -157,7 +193,8 @@
                                                 class="w-12 h-12 rounded object-cover border"
                                                 alt="{{ $product->name }}">
                                             <div>
-                                                <p class="font-semibold text-gray-800 text-sm">{{ $product->name }}</p>
+                                                <p class="font-semibold text-gray-800 text-sm">{{ $product->name }}
+                                                </p>
                                                 <p class="text-xs text-gray-500">SKU: {{ $product->SKU }}</p>
                                             </div>
                                         </div>
