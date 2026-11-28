@@ -98,11 +98,11 @@
                             <i class="fa-solid fa-print"></i>
                             Print
                         </button>
-                        <button type="button"
+                        <a href="{{ route('admin.products.export') }}"
                             class="border border-gray-300 text-gray-600 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2 whitespace-nowrap">
                             <i class="fa-solid fa-file-export"></i>
                             Export
-                        </button>
+                        </a>
                     </div>
 
                 </div>
@@ -505,7 +505,7 @@
 
                     Array.from(node.parentElement.children).forEach(function(sibling) {
                         if (sibling !== node && !['SCRIPT', 'STYLE', 'LINK'].includes(sibling
-                            .tagName)) {
+                                .tagName)) {
                             sibling.classList.add('print-hide');
                             touched.push(sibling);
                         }

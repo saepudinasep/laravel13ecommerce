@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ProductExport;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Brand;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
 {
@@ -336,5 +338,10 @@ class ProductController extends Controller
             'success',
             count($products) . ' selected products deleted successfully.'
         );
+    }
+
+    public function productExport()
+    {
+        return Excel::download(new ProductExport, 'products.xlsx');
     }
 }
