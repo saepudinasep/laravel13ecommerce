@@ -8,6 +8,7 @@ use App\Models\Brand;
 use Carbon\Carbon;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
 
@@ -234,5 +235,68 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()->route('admin.products')->with('success', 'Product deleted successfully.');
+    }
+
+    public function productBulkDelete(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'distinct', 'exists:products,id'],
+        ]);
+
+        $ids = $validated['ids'];
+
+        $products = Product::whereIn('id', $ids)->get();
+
+        DB::transaction(function () use ($products) {
+            foreach ($products as $product) {
+
+                // Delete main image
+                if ($product->image) {
+                    $imagePath = public_path('uploads/products/' . $product->image);
+                    $thumbnailPath = public_path('uploads/products/thumbnails/' . $product->image);
+
+                    if (File::exists($imagePath)) {
+                        File::delete($imagePath);
+                    }
+
+                    if (File::exists($thumbnailPath)) {
+                        File::delete($thumbnailPath);
+                    }
+                }
+
+                // Delete gallery images
+                if ($product->images) {
+                    $galleryImages = explode(',', $product->images);
+
+                    foreach ($galleryImages as $galleryImage) {
+                        $galleryImage = trim($galleryImage);
+
+                        if (!$galleryImage) {
+                            continue;
+                        }
+
+                        $imagePath = public_path('uploads/products/' . $galleryImage);
+                        $thumbnailPath = public_path('uploads/products/thumbnails/' . $galleryImage);
+
+                        if (File::exists($imagePath)) {
+                            File::delete($imagePath);
+                        }
+
+                        if (File::exists($thumbnailPath)) {
+                            File::delete($thumbnailPath);
+                        }
+                    }
+                }
+
+                // Delete product
+                $product->delete();
+            }
+        });
+
+        return back()->with(
+            'success',
+            count($products) . ' selected products deleted successfully.'
+        );
     }
 }
