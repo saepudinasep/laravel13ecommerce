@@ -92,31 +92,46 @@
                     </div>
 
                     {{-- Export --}}
-                    <button type="button"
-                        class="border border-gray-300 text-gray-600 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2 whitespace-nowrap">
-                        <i class="fa-solid fa-file-export"></i>
-                        Export
-                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="window.print()"
+                            class="border border-gray-300 text-gray-600 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2 whitespace-nowrap">
+                            <i class="fa-solid fa-print"></i>
+                            Print
+                        </button>
+                        <button type="button"
+                            class="border border-gray-300 text-gray-600 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2 whitespace-nowrap">
+                            <i class="fa-solid fa-file-export"></i>
+                            Export
+                        </button>
+                    </div>
 
                 </div>
 
             </form>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div id="printableArea" class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="print-only px-6 pt-6 pb-2">
+                <h2 class="text-xl font-bold text-gray-800">Product List</h2>
+                <p class="text-xs text-gray-500">
+                    Printed {{ now()->format('d M Y H:i') }}
+                    &middot; Page {{ $products->currentPage() }} of {{ $products->lastPage() }}
+                    &middot; {{ $products->total() }} products
+                </p>
+            </div>
             <form method="POST" id="bulkActionForm" action="{{ route('admin.product.bulk.delete') }}">
                 @csrf
                 @method('DELETE')
                 <div class="overflow-x-auto">
                     @if (session('success'))
-                        <div class="bg-green-100 text-green-800 px-4 py-2 rounded-lg">
+                        <div class="no-print bg-green-100 text-green-800 px-4 py-2 rounded-lg">
                             {{ session('success') }}
                         </div>
                     @endif
                     <table class="w-full text-left whitespace-nowrap">
                         <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-semibold">
                             <tr>
-                                <th class="px-6 py-4">
+                                <th class="no-print px-6 py-4">
                                     <input type="checkbox" id="selectAll"
                                         class="rounded border-gray-300 text-primary focus:ring-primary">
                                 </th>
@@ -126,13 +141,13 @@
                                 <th class="px-6 py-4">Price</th>
                                 <th class="px-6 py-4">Stock</th>
                                 <th class="px-6 py-4">Status</th>
-                                <th class="px-6 py-4 text-right">Action</th>
+                                <th class="no-print px-6 py-4 text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             @forelse ($products as $product)
                                 <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-6 py-4">
+                                    <td class="no-print px-6 py-4">
                                         <input type="checkbox" name="ids[]" value="{{ $product->id }}"
                                             class="product-checkbox rounded border-gray-300 text-primary focus:ring-primary">
                                     </td>
@@ -172,7 +187,7 @@
                                                 class="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full text-xs font-semibold">Draft</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 text-right">
+                                    <td class="no-print px-6 py-4 text-right">
                                         <div class="flex items-center justify-end gap-2">
                                             <a href="{{ route('admin.product.edit', ['id' => $product->id]) }}"
                                                 class="w-8 h-8 rounded-full hover:bg-gray-100 text-blue-500 transition flex items-center justify-center"
@@ -226,7 +241,7 @@
             </form>
 
             <div
-                class="px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                class="no-print px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                 {{ $products->links() }}
             </div>
         </div>
@@ -411,5 +426,102 @@
                 });
             });
         });
+    </script>
+
+    <style>
+        .print-only {
+            display: none;
+        }
+
+        @page {
+            size: A4 landscape;
+            margin: 12mm;
+        }
+
+        @media print {
+            .print-only {
+                display: block;
+            }
+
+            .no-print,
+            .print-hide {
+                display: none !important;
+            }
+
+            /* Lepas batasan tinggi/overflow dari semua parent supaya tidak terpotong */
+            .print-reset {
+                overflow: visible !important;
+                height: auto !important;
+                max-height: none !important;
+            }
+
+            body {
+                background: #fff !important;
+            }
+
+            #printableArea {
+                box-shadow: none !important;
+                border: none !important;
+                overflow: visible !important;
+            }
+
+            #printableArea .overflow-x-auto {
+                overflow: visible !important;
+            }
+
+            table {
+                width: 100%;
+                font-size: 11px;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            /* header tabel diulang di tiap halaman */
+            tr {
+                break-inside: avoid;
+            }
+
+            /* Pertahankan warna badge dan harga */
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+
+    <script>
+        (function() {
+            const area = document.getElementById('printableArea');
+            const touched = [];
+
+            // Sebelum print: sembunyikan semua elemen lain (sidebar, header, modal, dll)
+            window.addEventListener('beforeprint', function() {
+                let node = area;
+                while (node && node !== document.body) {
+                    node.classList.add('print-reset');
+                    touched.push(node);
+
+                    Array.from(node.parentElement.children).forEach(function(sibling) {
+                        if (sibling !== node && !['SCRIPT', 'STYLE', 'LINK'].includes(sibling
+                            .tagName)) {
+                            sibling.classList.add('print-hide');
+                            touched.push(sibling);
+                        }
+                    });
+
+                    node = node.parentElement;
+                }
+            });
+
+            // Setelah print: kembalikan seperti semula
+            window.addEventListener('afterprint', function() {
+                touched.forEach(function(el) {
+                    el.classList.remove('print-reset', 'print-hide');
+                });
+                touched.length = 0;
+            });
+        })();
     </script>
 </x-admin-layout>
