@@ -1,4 +1,32 @@
 <x-app-layout>
+    <style>
+        .custom-range-slider {
+            pointer-events: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .custom-range-slider::-webkit-slider-thumb {
+            pointer-events: auto;
+            appearance: none;
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #0284c7;
+            border-radius: 50%;
+            cursor: grab;
+        }
+
+        .custom-range-slider::-moz-range-thumb {
+            pointer-events: auto;
+            width: 16px;
+            height: 16px;
+            background: #0ea5e9;
+            border-radius: 50%;
+            border: none;
+            cursor: grab;
+        }
+    </style>
     <div class="relative bg-sky-700 text-white h-64 flex items-center justify-center bg-cover bg-center"
         style="background-image: url('assets/images/page-banner.jpg');">
         <div class="absolute inset-0 bg-black bg-opacity-40"></div>
@@ -69,23 +97,50 @@
 
                     <div class="bg-gray-50 p-6 rounded-lg border">
                         <h4 class="font-bold text-lg mb-4">Filter By Price</h4>
-                        <div class="relative pt-6 pb-2">
-                            <div class="relative w-full h-1 bg-gray-300 rounded">
-                                <div class="absolute h-1 bg-primary rounded left-0 right-0" id="range-track"
-                                    style="left: 10%; right: 30%;"></div>
-                            </div>
-                            <input type="range" min="0" max="500" value="50"
-                                class="absolute w-full h-1 bg-transparent appearance-none top-6 left-0 pointer-events-none z-20"
-                                id="range-min">
-                            <input type="range" min="0" max="500" value="350"
-                                class="absolute w-full h-1 bg-transparent appearance-none top-6 left-0 pointer-events-none z-20"
-                                id="range-max">
 
+                        @php
+                            $minPrice = (int) request('min_price', 0);
+                            $maxPrice = (int) request('max_price', 1000);
+
+                            if ($minPrice > $maxPrice) {
+                                [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
+                            }
+                        @endphp
+
+                        <div class="relative pt-6 pb-2">
+
+                            <!-- Background Track -->
+                            <div class="absolute w-full h-1 bg-gray-300 rounded top-6 z-0"></div>
+
+                            <!-- Active Track -->
+                            <div class="absolute h-1 bg-primary rounded top-6 z-10" id="range-track">
+                            </div>
+
+                            <!-- Minimum Price -->
+                            <input type="range" name="min_price" min="0" max="1000" step="10"
+                                value="{{ $minPrice }}" id="range-min"
+                                class="absolute w-full h-1 bg-transparent appearance-none top-6 left-0 pointer-events-none z-20 custom-range-slider price-slider">
+
+                            <!-- Maximum Price -->
+                            <input type="range" name="max_price" min="0" max="1000" step="10"
+                                value="{{ $maxPrice }}" id="range-max"
+                                class="absolute w-full h-1 bg-transparent appearance-none top-6 left-0 pointer-events-none z-20 custom-range-slider price-slider">
+
+                            <!-- Price Display -->
                             <div class="flex justify-between mt-4 text-sm font-medium text-gray-600">
-                                <span>$<span id="price-min-display">50</span></span>
-                                <span>$<span id="price-max-display">350</span></span>
+                                <span>
+                                    Min: $<span id="price-min-display">{{ $minPrice }}</span>
+                                </span>
+
+                                <span>
+                                    Max: $<span id="price-max-display">{{ $maxPrice }}</span>
+                                </span>
                             </div>
                         </div>
+
+                        <button type="button" id="reset-price" class="text-sm text-primary hover:underline mt-4">
+                            Reset Price
+                        </button>
                     </div>
 
                     <div class="bg-gray-50 p-6 rounded-lg border">
@@ -376,10 +431,9 @@
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('form-filter');
 
+            // Auto submit filter checkbox dan sorting
             document.querySelectorAll('.auto-submit, .filter-checkbox').forEach(element => {
                 element.addEventListener('change', function() {
-
-                    // Kembali ke halaman pertama ketika filter berubah
                     const pageInput = form.querySelector('input[name="page"]');
 
                     if (pageInput) {
@@ -389,6 +443,90 @@
                     form.submit();
                 });
             });
+
+            // Price Range Slider
+            const minSlider = document.getElementById('range-min');
+            const maxSlider = document.getElementById('range-max');
+
+            const minDisplay = document.getElementById('price-min-display');
+            const maxDisplay = document.getElementById('price-max-display');
+
+            const rangeTrack = document.getElementById('range-track');
+
+            let timeout = null;
+
+            function updatePriceRange() {
+                let min = parseInt(minSlider.value);
+                let max = parseInt(maxSlider.value);
+
+                const sliderMax = parseInt(minSlider.max);
+
+                // Mencegah minimum melewati maksimum
+                if (min >= max) {
+                    min = max - 10;
+                    minSlider.value = min;
+                }
+
+                // Mencegah maksimum melewati minimum
+                if (max <= min) {
+                    max = min + 10;
+                    maxSlider.value = max;
+                }
+
+                // Update tampilan harga
+                minDisplay.textContent = min;
+                maxDisplay.textContent = max;
+
+                // Update warna track
+                const left = (min / sliderMax) * 100;
+                const right = 100 - (max / sliderMax) * 100;
+
+                rangeTrack.style.left = left + '%';
+                rangeTrack.style.right = right + '%';
+            }
+
+            function submitPriceFilter() {
+                clearTimeout(timeout);
+
+                timeout = setTimeout(() => {
+                    const pageInput = form.querySelector('input[name="page"]');
+
+                    if (pageInput) {
+                        pageInput.remove();
+                    }
+
+                    form.submit();
+                }, 700);
+            }
+
+            minSlider.addEventListener('input', function() {
+                updatePriceRange();
+                submitPriceFilter();
+            });
+
+            maxSlider.addEventListener('input', function() {
+                updatePriceRange();
+                submitPriceFilter();
+            });
+
+            // Reset Price
+            document.getElementById('reset-price').addEventListener('click', function() {
+                minSlider.value = 0;
+                maxSlider.value = 1000;
+
+                updatePriceRange();
+
+                const minInput = form.querySelector('input[name="min_price"]');
+                const maxInput = form.querySelector('input[name="max_price"]');
+
+                minInput.disabled = true;
+                maxInput.disabled = true;
+
+                form.submit();
+            });
+
+            // Initial state
+            updatePriceRange();
         });
     </script>
 </x-app-layout>

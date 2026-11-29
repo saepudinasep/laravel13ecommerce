@@ -58,6 +58,26 @@ class ShopController extends Controller
             $query->whereIn('category_id', $categoryIds);
         }
 
+        // Filter By Price
+        $minPrice = $request->input('min_price', 0);
+        $maxPrice = $request->input('max_price', 1000);
+
+        // Validasi harga
+        $minPrice = is_numeric($minPrice) ? max(0, (float) $minPrice) : 0;
+        $maxPrice = is_numeric($maxPrice) ? max(0, (float) $maxPrice) : 1000;
+
+        // Pastikan minimum tidak lebih besar dari maksimum
+        if ($minPrice > $maxPrice) {
+            [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
+        }
+
+        if ($request->has('min_price') || $request->has('max_price')) {
+            $query->whereRaw(
+                'COALESCE(NULLIF(sale_price, 0), regular_price) BETWEEN ? AND ?',
+                [$minPrice, $maxPrice]
+            );
+        }
+
         // Pagination
         $products = $query->paginate($perPage)->withQueryString();
         $brands = Brand::withCount('products')->orderBy('name', 'asc')->get();
