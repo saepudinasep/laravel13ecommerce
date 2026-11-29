@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Brand;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
         $query = Product::query()
             ->where('status', '1');
@@ -46,10 +47,16 @@ class ShopController extends Controller
             $perPage = 12;
         }
 
+        if ($request->filled('brand')) {
+            $brandIds = $request->input('brand', []);
+            $query->whereIn('brand_id', $brandIds);
+        }
+
         // Pagination
         $products = $query->paginate($perPage)->withQueryString();
+        $brands = Brand::withCount('products')->orderBy('name', 'asc')->get();
 
-        return view('shop.index', compact('products'));
+        return view('shop.index', compact('products', 'brands'));
     }
 
     public function productDetails(string $slug)
