@@ -7,9 +7,48 @@ use Illuminate\Http\Request;
 
 class ShopController extends Controller
 {
+
     public function index()
     {
-        $products = Product::where('status', '1')->orderBy('created_at', 'desc')->paginate(10);
+        $query = Product::query()
+            ->where('status', '1');
+
+        // Sorting
+        $sortBy = request()->input('sort_by', 'newest');
+
+        switch ($sortBy) {
+            case 'price_asc':
+                $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), regular_price) ASC');
+                break;
+
+            case 'price_desc':
+                $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), regular_price) DESC');
+                break;
+
+            case 'featured':
+                $query->orderBy('is_featured', 'desc')
+                    ->latest();
+                break;
+
+            case 'newest':
+            default:
+                $sortBy = 'newest';
+                $query->latest();
+                break;
+        }
+
+        // Product per page
+        $perPage = (int) request()->input('per_page', 12);
+
+        $allowedPerPage = [12, 24, 36, 48];
+
+        if (!in_array($perPage, $allowedPerPage)) {
+            $perPage = 12;
+        }
+
+        // Pagination
+        $products = $query->paginate($perPage)->withQueryString();
+
         return view('shop.index', compact('products'));
     }
 
