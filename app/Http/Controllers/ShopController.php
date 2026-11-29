@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Brand;
 use App\Models\Product;
+use App\Models\Category;
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
@@ -52,11 +53,17 @@ class ShopController extends Controller
             $query->whereIn('brand_id', $brandIds);
         }
 
+        if ($request->filled('category')) {
+            $categoryIds = $request->input('category', []);
+            $query->whereIn('category_id', $categoryIds);
+        }
+
         // Pagination
         $products = $query->paginate($perPage)->withQueryString();
         $brands = Brand::withCount('products')->orderBy('name', 'asc')->get();
+        $categories = Category::withCount('products')->orderBy('name', 'asc')->get();
 
-        return view('shop.index', compact('products', 'brands'));
+        return view('shop.index', compact('products', 'brands', 'categories'));
     }
 
     public function productDetails(string $slug)

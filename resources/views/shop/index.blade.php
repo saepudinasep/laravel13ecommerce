@@ -48,6 +48,26 @@
                     </div>
 
                     <div class="bg-gray-50 p-6 rounded-lg border">
+                        <h4 class="font-bold text-lg mb-4">Categories</h4>
+                        <ul class="space-y-3">
+                            @foreach ($categories as $category)
+                                <li class="flex items-center">
+                                    <label class="flex items-center cursor-pointer hover:text-primary">
+                                        <input type="checkbox" name="category[]" value="{{ $category->id }}"
+                                            {{ in_array($category->id, request('category', [])) ? 'checked' : '' }}
+                                            class="peer custom-checkbox hidden filter-checkbox">
+                                        <div
+                                            class="w-4 h-4 border border-gray-300 rounded mr-3 flex items-center justify-center bg-white transition peer-checked:bg-primary peer-checked:border-primary text-transparent peer-checked:text-white">
+                                            <i class="fa fa-check text-[10px]"></i>
+                                        </div>
+                                        {{ $category->name }} ({{ $category->products_count }})
+                                    </label>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-50 p-6 rounded-lg border">
                         <h4 class="font-bold text-lg mb-4">Filter By Price</h4>
                         <div class="relative pt-6 pb-2">
                             <div class="relative w-full h-1 bg-gray-300 rounded">
