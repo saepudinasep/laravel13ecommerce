@@ -111,12 +111,17 @@
             </div>
 
             <div class="p-4 border-t border-gray-800">
-                <a href="../login.php"
+                <a href="{{ route('logout') }}"
+                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
                     class="nav-link flex items-center gap-3 w-full px-4 py-2 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                     <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
                     <span>Logout</span>
                 </a>
+                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+                    @csrf
+                </form>
             </div>
+
         </aside>
 
         <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden md:hidden"></div>
