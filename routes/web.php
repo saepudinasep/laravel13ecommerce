@@ -16,7 +16,21 @@ use App\Http\Middleware\AuthAdmin;
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/{slug}', [ShopController::class, 'productDetails'])->name('shop.product.details');
-Route::post('/cart/add', [CartController::class, 'add_to_cart'])->name('cart.add');
+
+Route::controller(CartController::class)->group(function () {
+    Route::get('/cart', 'index')->name('cart.index');
+
+    Route::post('/cart/add', 'add_to_cart')->name('cart.add');
+
+    Route::put('/cart/update/{rowId}', 'update_cart')
+        ->name('cart.update');
+
+    Route::delete('/cart/remove/{rowId}', 'remove_from_cart')
+        ->name('cart.remove');
+
+    Route::delete('/cart/clear', 'clear_cart')
+        ->name('cart.clear');
+});
 
 Route::get('/dashboard', function () {
     return view('dashboard');

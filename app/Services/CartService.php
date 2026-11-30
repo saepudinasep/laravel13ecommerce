@@ -9,6 +9,7 @@ class CartService
 {
     protected string $instance = 'default';
     protected ?string $lastRowid = null;
+    protected int $defaultTax = 10;
 
     public function instance(string $name): self
     {
@@ -32,7 +33,7 @@ class CartService
         ?int $qty = null,
         ?float $price = null,
         array $options = [],
-        int $tax = 0
+        ?int $tax = null
     ): self {
         if (is_array($id)) {
             return $this->addArray($id);
@@ -42,19 +43,16 @@ class CartService
 
         $rowId = md5((string) $id . serialize($options));
 
-        // Periksa apakah produk sudah ada di keranjang
-        if ($cart->has($rowId)) {
+        // Gunakan tax default jika tidak ditentukan
+        $tax = $tax ?? $this->defaultTax;
 
+        if ($cart->has($rowId)) {
             $cartItem = $cart->get($rowId);
 
-            // Tambahkan quantity
             $cartItem->qty += $qty;
-
-            // Perbarui subtotal
+            $cartItem->tax = $tax;
             $cartItem->subtotal = $cartItem->qty * $cartItem->price;
         } else {
-
-            // Produk belum ada, buat item baru
             $cartItem = (object) [
                 'rowId' => $rowId,
                 'id' => $id,
@@ -82,10 +80,10 @@ class CartService
         return $this->add(
             $data['id'] ?? null,
             $data['name'] ?? null,
-            (int) ($data['qty'] ?? null),
-            (float) ($data['price'] ?? null),
+            (int) ($data['qty'] ?? 1),
+            (float) ($data['price'] ?? 0),
             $data['options'] ?? [],
-            (int) ($data['tax'] ?? 0)
+            isset($data['tax']) ? (int) $data['tax'] : null
         );
     }
 
@@ -153,9 +151,21 @@ class CartService
         Session::forget("cart.{$this->instance}");
     }
 
-    public function total(): float
+    public function subTotal(): float
     {
         return (float) $this->getChart()->sum('subtotal');
+    }
+
+    public function subTax(): float
+    {
+        return (float) $this->getChart()->sum(function ($item) {
+            return ($item->price * $item->qty) * ($item->tax / 100);
+        });
+    }
+
+    public function total(): float
+    {
+        return $this->subTotal() + $this->subTax();
     }
 
     public function count(): int
