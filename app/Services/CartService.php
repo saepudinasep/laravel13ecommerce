@@ -25,31 +25,55 @@ class CartService
         });
     }
 
-    public function add(mixed $id, ?string $name = null, int $qty = null, ?float $price = null, array $options = [], int $tax = 0): self
-    {
+
+    public function add(
+        mixed $id,
+        ?string $name = null,
+        ?int $qty = null,
+        ?float $price = null,
+        array $options = [],
+        int $tax = 0
+    ): self {
         if (is_array($id)) {
             return $this->addArray($id);
         }
 
         $cart = $this->getChart();
+
         $rowId = md5((string) $id . serialize($options));
 
-        $cartItem = (object) [
-            'rowId' => $rowId,
-            'id' => $id,
-            'name' => $name,
-            'qty' => $qty,
-            'price' => $price,
-            'options' => $options,
-            'tax' => $tax,
-            'subtotal' => $qty * $price,
-            'associatedModel' => null,
-        ];
+        // Periksa apakah produk sudah ada di keranjang
+        if ($cart->has($rowId)) {
+
+            $cartItem = $cart->get($rowId);
+
+            // Tambahkan quantity
+            $cartItem->qty += $qty;
+
+            // Perbarui subtotal
+            $cartItem->subtotal = $cartItem->qty * $cartItem->price;
+        } else {
+
+            // Produk belum ada, buat item baru
+            $cartItem = (object) [
+                'rowId' => $rowId,
+                'id' => $id,
+                'name' => $name,
+                'qty' => $qty,
+                'price' => $price,
+                'options' => $options,
+                'tax' => $tax,
+                'subtotal' => $qty * $price,
+                'associatedModel' => null,
+            ];
+        }
 
         $cart->put($rowId, $cartItem);
+
         $this->lastRowid = $rowId;
 
         Session::put("cart.{$this->instance}", $cart);
+
         return $this;
     }
 

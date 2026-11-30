@@ -85,7 +85,7 @@
                         <i class="fa-solid fa-bag-shopping"></i>
                         <span
                             class="absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                            {{ Cart::count() }}
+                            {{ Cart::instance('cart')->count() }}
                         </span>
                     </a>
 
@@ -150,7 +150,9 @@
                     <a href="cart.php" class="text-xl hover:text-primary relative">
                         <i class="fa-solid fa-bag-shopping"></i>
                         <span
-                            class="absolute -top-2 -right-2 bg-primary text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                            class="absolute -top-2 -right-2 bg-primary text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
+                            {{ Cart::instance('cart')->count() }}
+                        </span>
                     </a>
 
 
@@ -392,8 +394,8 @@
                 });
             }
 
-            toggleUI('mobile-menu-btn', 'mobile-sidebar', 'menu-overlay');
-            toggleUI('mobile-avatar-button', 'avatar-submenu-mobile');
+            // toggleUI('mobile-menu-btn', 'mobile-sidebar', 'menu-overlay');
+            // toggleUI('mobile-avatar-button', 'avatar-submenu-mobile');
 
             // --- 2. Back to Top Button ---
             const backToTopBtn = $('back-to-top');
@@ -546,9 +548,26 @@
         // --- 6. Global Functions ---
         function updateQty(amount) {
             const input = document.getElementById('qty-input');
-            if (!input) return;
-            let val = parseInt(input.value) + amount;
-            input.value = val < 1 ? 1 : val;
+
+            if (!input) {
+                console.error('Quantity input tidak ditemukan!');
+                return;
+            }
+
+            let currentValue = parseInt(input.value) || 1;
+
+            let newValue = currentValue + amount;
+
+            if (newValue < 1) {
+                newValue = 1;
+            }
+
+            input.value = newValue;
+
+            // Trigger event jika diperlukan oleh script lain
+            input.dispatchEvent(new Event('change', {
+                bubbles: true
+            }));
         }
     </script>
 

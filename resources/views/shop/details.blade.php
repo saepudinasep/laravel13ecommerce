@@ -104,35 +104,55 @@
                         {{ $product->short_description }}
                     </p>
 
-                    <div class="flex flex-wrap items-center gap-4 mb-8">
+
+                    <form action="{{ route('cart.add') }}" method="POST"
+                        class="flex flex-wrap items-center gap-4 mb-8">
+                        @csrf
+
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+
                         <div class="flex border rounded">
-                            <button class="qty-btn px-3 py-2 hover:bg-gray-100" onclick="updateQty(-1)">-</button>
-                            <input type="number" id="qty-input" value="1"
-                                class="w-12 text-center focus:outline-none" readonly>
-                            <button class="qty-btn px-3 py-2 hover:bg-gray-100" onclick="updateQty(1)">+</button>
+                            <div class="flex border rounded overflow-hidden">
+                                <button type="button" class="qty-btn px-4 py-2 hover:bg-gray-100"
+                                    onclick="updateQty(-1)">
+                                    -
+                                </button>
+
+                                <input type="number" name="quantity" id="qty-input" value="1" min="1"
+                                    class="w-14 text-center focus:outline-none border-x" readonly>
+
+                                <button type="button" class="qty-btn px-4 py-2 hover:bg-gray-100"
+                                    onclick="updateQty(1)">
+                                    +
+                                </button>
+                            </div>
                         </div>
 
-                        <button
-                            class="bg-sky-700 text-white px-8 py-3 rounded hover:bg-primary transition font-medium">Add
-                            To Cart</button>
+                        <button type="submit"
+                            class="bg-sky-700 text-white px-8 py-3 rounded hover:bg-primary transition font-medium">
+                            Add To Cart
+                        </button>
 
                         <div class="flex space-x-2">
                             <a href="#"
-                                class="w-10 h-10 flex items-center justify-center border rounded hover:bg-primary hover:text-white transition"><i
-                                    class="fa-regular fa-heart text-xl"></i></a>
+                                class="w-10 h-10 flex items-center justify-center border rounded hover:bg-primary hover:text-white transition">
+                                <i class="fa-regular fa-heart text-xl"></i>
+                            </a>
+
                             <a href="#"
-                                class="w-10 h-10 flex items-center justify-center border rounded hover:bg-primary hover:text-white transition"><i
-                                    class="fa-solid fa-shuffle text-xl"></i></a>
+                                class="w-10 h-10 flex items-center justify-center border rounded hover:bg-primary hover:text-white transition">
+                                <i class="fa-solid fa-shuffle text-xl"></i>
+                            </a>
                         </div>
-                    </div>
+                    </form>
 
                     <div class="space-y-2 text-sm text-gray-600 border-t pt-6">
                         <p><span class="font-bold text-gray-800 w-24 inline-block">SKU:</span> {{ $product->SKU }}</p>
                         <p><span class="font-bold text-gray-800 w-24 inline-block">Brand:</span>
                             {{ $product->brand->name }}</p>
-                        <p><span class="font-bold text-gray-800 w-24 inline-block">Categories:</span> <a href="#"
-                                class="hover:text-primary">{{ $product->category->name }}</a>, <a href="#"
-                                class="hover:text-primary">Home</a></p>
+                        <p><span class="font-bold text-gray-800 w-24 inline-block">Categories:</span> <a
+                                href="#" class="hover:text-primary">{{ $product->category->name }}</a>, <a
+                                href="#" class="hover:text-primary">Home</a></p>
                         <p><span class="font-bold text-gray-800 w-24 inline-block">Tags:</span> <a href="#"
                                 class="hover:text-primary">Furniture</a></p>
                         <div class="flex items-center">
