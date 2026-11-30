@@ -78,6 +78,14 @@ class ShopController extends Controller
             );
         }
 
+        if ($request->filled('search')) {
+            $searchTerm = $request->input('search');
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('name', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('description', 'like', '%' . $searchTerm . '%');
+            });
+        }
+
         // Pagination
         $products = $query->paginate($perPage)->withQueryString();
         $brands = Brand::withCount('products')->orderBy('name', 'asc')->get();
