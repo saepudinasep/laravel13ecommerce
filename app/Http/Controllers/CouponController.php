@@ -12,4 +12,63 @@ class CouponController extends Controller
         $coupons = Coupon::orderBy('expiry_date', 'desc')->paginate(12);
         return view('admin.coupons', compact('coupons'));
     }
+
+    public function coupon_add()
+    {
+        return view('admin.coupon-add');
+    }
+
+    public function coupon_store(Request $request)
+    {
+        $request->validate([
+            'code' => 'required|unique:coupons,code',
+            'type' => 'required|in:percent,fixed',
+            'value' => 'required|numeric|min:0',
+            'cart_value' => 'required|numeric|min:0',
+            'expiry_date' => 'required|date',
+        ]);
+
+        $coupon = new Coupon();
+        $coupon->code = $request->code;
+        $coupon->type = $request->type;
+        $coupon->value = $request->value;
+        $coupon->cart_value = $request->cart_value;
+        $coupon->expiry_date = $request->expiry_date;
+        $coupon->save();
+
+        return redirect()->route('admin.coupons')->with('success', 'Coupon created successfully.');
+    }
+    public function coupon_edit($id)
+    {
+        $coupon = Coupon::findOrFail($id);
+        return view('admin.coupon-edit', compact('coupon'));
+    }
+
+    public function coupon_update(Request $request, $id)
+    {
+        $request->validate([
+            'code' => 'required|unique:coupons,code,' . $id,
+            'type' => 'required|in:percent,fixed',
+            'value' => 'required|numeric|min:0',
+            'cart_value' => 'required|numeric|min:0',
+            'expiry_date' => 'required|date',
+        ]);
+
+        $coupon = Coupon::findOrFail($id);
+        $coupon->code = $request->code;
+        $coupon->type = $request->type;
+        $coupon->value = $request->value;
+        $coupon->cart_value = $request->cart_value;
+        $coupon->expiry_date = $request->expiry_date;
+        $coupon->save();
+
+        return redirect()->route('admin.coupons')->with('success', 'Coupon updated successfully.');
+    }
+
+    public function coupon_delete($id)
+    {
+        $coupon = Coupon::findOrFail($id);
+        $coupon->delete();
+        return redirect()->route('admin.coupons')->with('success', 'Coupon deleted successfully.');
+    }
 }
