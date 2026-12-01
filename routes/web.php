@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CouponController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
@@ -96,6 +97,17 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::get('/admin/coupon-edit/{id}', [CouponController::class, 'coupon_edit'])->name('admin.coupon.edit');
     Route::put('/admin/coupon-update/{id}', [CouponController::class, 'coupon_update'])->name('admin.coupon.update');
     Route::delete('/admin/coupon-delete/{id}', [CouponController::class, 'coupon_delete'])->name('admin.coupon.delete');
+
+    Route::get('/admin/customers', [CustomerController::class, 'index'])->name('admin.customers');
+    Route::get('/admin/customers/create', [CustomerController::class, 'create'])->name('admin.customers.create');
+    Route::post('/admin/customers', [CustomerController::class, 'store'])->name('admin.customers.store');
+    Route::get('/admin/customers/{id}/edit', [CustomerController::class, 'edit'])->name('admin.customers.edit');
+    Route::put('/admin/customers/{id}', [CustomerController::class, 'update'])->name('admin.customers.update');
+    Route::delete('/admin/customers/{id}', [CustomerController::class, 'destroy'])->name('admin.customers.destroy');
+
+    Route::get('/admin/orders', [AdminController::class, 'order'])->name('admin.orders');
+    Route::get('/admin/reviews', [AdminController::class, 'review'])->name('admin.reviews');
+    Route::get('/admin/setting', [AdminController::class, 'setting'])->name('admin.settings');
 });
 
 require __DIR__ . '/auth.php';

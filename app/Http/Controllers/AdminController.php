@@ -222,4 +222,19 @@ class AdminController extends Controller
         $category->delete();
         return redirect()->route('admin.categories')->with('success', 'Category deleted successfully.');
     }
+
+    public function order()
+    {
+        return view('admin.order');
+    }
+
+    public function review()
+    {
+        return view('admin.review');
+    }
+
+    public function setting()
+    {
+        return view('admin.setting');
+    }
 }
