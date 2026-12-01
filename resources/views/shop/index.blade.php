@@ -41,6 +41,9 @@
     </div>
 
     <div class="container mx-auto px-4 py-16">
+        <form id="wishlist-add-form" method="POST" action="{{ route('wishlist.add') }}" class="hidden">
+            @csrf
+        </form>
         <form id="form-filter" method="GET" action="{{ route('shop.index') }}" class="">
             <div class="flex flex-col lg:flex-row gap-8">
 
@@ -300,24 +303,21 @@
                                         @php
                                             $isInWishlist = Cart::instance('wishlist')
                                                 ->content()
-                                                ->contains('id', $product->id);
+                                                ->contains(fn($item) => (int) $item->id === (int) $product->id);
                                         @endphp
-                                        <form method="POST" action="{{ route('wishlist.add') }}">
-                                            @csrf
-                                            <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                            <input type="hidden" name="name" value="{{ $product->name }}">
-                                            <input type="hidden" name="quantity" value="1">
-                                            <input type="hidden" name="price"
-                                                value="{{ $product->sale_price ?? $product->regular_price }}">
-                                            <button
-                                                class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
-                                                @if ($isInWishlist)
-                                                    <i class="fa-solid fa-heart text-red-500"></i>
-                                                @else
-                                                    <i class="fa-regular fa-heart"></i>
-                                                @endif
-                                            </button>
-                                        </form>
+
+                                        <button type="submit" form="wishlist-add-form" name="product_id"
+                                            value="{{ $product->id }}"
+                                            title="{{ $isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' }}"
+                                            class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
+
+                                            @if ($isInWishlist)
+                                                <i class="fa-solid fa-heart text-red-500"></i>
+                                            @else
+                                                <i class="fa-regular fa-heart"></i>
+                                            @endif
+
+                                        </button>
                                         <button
                                             class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
                                             <i class="fa-solid fa-bag-shopping"></i>

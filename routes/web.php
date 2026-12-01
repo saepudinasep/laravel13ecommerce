@@ -33,8 +33,24 @@ Route::controller(CartController::class)->group(function () {
         ->name('cart.clear');
 });
 
+
 Route::controller(WishlistController::class)->group(function () {
-    Route::post('/wishlist/add', 'add_to_wishlist')->name('wishlist.add');
+    Route::get('/wishlist', 'index')->name('wishlist.index');
+
+    Route::post('/wishlist/add', 'add_to_wishlist')
+        ->name('wishlist.add');
+
+    Route::delete('/wishlist/remove/{rowId}', 'remove_from_wishlist')
+        ->name('wishlist.remove');
+
+    Route::put('/wishlist/update/{rowId}', 'update_wishlist')
+        ->name('wishlist.update');
+
+    Route::delete('/wishlist/clear', 'clear_wishlist')
+        ->name('wishlist.clear');
+
+    Route::post('/wishlist/add-to-cart/{rowId}', 'add_to_cart')
+        ->name('wishlist.add-to-cart');
 });
 
 Route::get('/dashboard', function () {
