@@ -23,7 +23,7 @@ class CouponController extends Controller
         $request->validate([
             'code' => 'required|unique:coupons,code',
             'type' => 'required|in:percent,fixed',
-            'value' => 'required|numeric|min:0',
+            'value' => ['required', 'numeric', 'min:0', $request->input('type') === 'percent' ? 'max:100' : 'max:99999999.99'],
             'cart_value' => 'required|numeric|min:0',
             'expiry_date' => 'required|date',
         ]);
@@ -49,7 +49,7 @@ class CouponController extends Controller
         $request->validate([
             'code' => 'required|unique:coupons,code,' . $id,
             'type' => 'required|in:percent,fixed',
-            'value' => 'required|numeric|min:0',
+            'value' => ['required', 'numeric', 'min:0', $request->input('type') === 'percent' ? 'max:100' : 'max:99999999.99'],
             'cart_value' => 'required|numeric|min:0',
             'expiry_date' => 'required|date',
         ]);

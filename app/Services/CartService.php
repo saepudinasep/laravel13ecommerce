@@ -71,6 +71,7 @@ class CartService
         $this->lastRowid = $rowId;
 
         Session::put("cart.{$this->instance}", $cart);
+        $this->invalidateShipping();
 
         return $this;
     }
@@ -136,6 +137,7 @@ class CartService
 
         $item->subtotal = $item->qty * $item->price;
         Session::put("cart.{$this->instance}", $cart);
+        $this->invalidateShipping();
         return true;
     }
 
@@ -144,11 +146,20 @@ class CartService
         $cart = $this->getChart();
         $cart->forget($rowId);
         Session::put("cart.{$this->instance}", $cart);
+        $this->invalidateShipping();
     }
 
     public function destroy(): void
     {
         Session::forget("cart.{$this->instance}");
+        $this->invalidateShipping();
+    }
+
+    protected function invalidateShipping(): void
+    {
+        if ($this->instance === 'cart') {
+            Session::forget(['cart_shipping_quote', 'shipping_rates', 'shipping_rate_location', 'shipping_rate_cart', 'shipping_rate_origin', 'shipping_rate_expires']);
+        }
     }
 
     public function subTotal(): float

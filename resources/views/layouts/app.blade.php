@@ -61,7 +61,7 @@
                             <li><a href="{{ route('cart.index') }}" class="hover:text-primary transition">Cart</a></li>
                             <li><a href="{{ route('wishlist.index') }}"
                                     class="hover:text-primary transition">Wishlist</a></li>
-                            <li><a href="contact.php" class="hover:text-primary transition">Contact</a></li>
+                            <li><a href="{{ route('contact.index') }}" class="hover:text-primary transition">Contact</a></li>
                         </ul>
                     </nav>
                 </div>
@@ -246,7 +246,7 @@
                 <li><a href="{{ route('shop.index') }}" class="block hover:text-primary">Shop</a></li>
                 <li><a href="{{ route('cart.index') }}" class="block hover:text-primary">Cart</a></li>
                 <li><a href="{{ route('wishlist.index') }}" class="block hover:text-primary">Wishlist</a></li>
-                <li><a href="contact.php" class="block hover:text-primary">Contact</a></li>
+                <li><a href="{{ route('contact.index') }}" class="block hover:text-primary">Contact</a></li>
             </ul>
         </nav>
     </div>
@@ -265,10 +265,9 @@
                 <div>
                     <img src="{{ asset('assets/images/logo-w.png') }}" alt="Logo" class="mb-6 max-w-[200px]" />
                     <ul class="space-y-2 text-sm">
-                        <li>ABC, Address Here, Country</li>
-                        <li>Call Us: <a href="#" class="hover:text-primary transition">+000 000 0000</a></li>
-                        <li>Email: <a href="#" class="hover:text-primary transition">info@surfsidemedia.in</a>
-                        </li>
+                        <li>Address: Not available</li>
+                        <li>Phone: Not available</li>
+                        <li>Email: Not available</li>
                     </ul>
                     <div class="flex space-x-4 mt-6">
                         <a href="#"
@@ -299,7 +298,7 @@
                         <li><a href="about.php" class="hover:text-primary transition">About Us</a></li>
                         <li><a href="#" class="hover:text-primary transition">How to Shop</a></li>
                         <li><a href="#" class="hover:text-primary transition">FAQ</a></li>
-                        <li><a href="contact.php" class="hover:text-primary transition">Contact Us</a></li>
+                        <li><a href="{{ route('contact.index') }}" class="hover:text-primary transition">Contact Us</a></li>
                     </ul>
                 </div>
 

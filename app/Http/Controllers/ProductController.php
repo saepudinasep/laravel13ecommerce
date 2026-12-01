@@ -93,6 +93,7 @@ class ProductController extends Controller
             'SKU' => 'required|string|max:100|unique:products,SKU',
             'stock_status' => 'required|in:instock,outofstock',
             'quantity' => 'required|integer|min:0',
+            'weight' => 'required|integer|min:1|max:1000000',
             'featured' => 'boolean',
             'status' => 'boolean',
             'category_id' => 'nullable|exists:categories,id',
@@ -113,6 +114,7 @@ class ProductController extends Controller
         $product->SKU = $request->SKU;
         $product->stock_status = $request->stock_status;
         $product->quantity = $request->quantity;
+        $product->weight = $request->weight;
         $product->featured = $request->featured ?? 0;
         $product->status = $request->status ?? 0;
         $product->category_id = $request->category_id;
@@ -187,6 +189,7 @@ class ProductController extends Controller
             'SKU' => 'required|string|max:100|unique:products,SKU,' . $product->id,
             'stock_status' => 'required|in:instock,outofstock',
             'quantity' => 'required|integer|min:0',
+            'weight' => 'required|integer|min:1|max:1000000',
             'featured' => 'boolean',
             'status' => 'boolean',
             'category_id' => 'nullable|exists:categories,id',
@@ -207,6 +210,7 @@ class ProductController extends Controller
         $product->featured = $request->featured ?? 0;
         $product->status = $request->status ?? 0;
         $product->quantity = $request->quantity;
+        $product->weight = $request->weight;
         $product->category_id = $request->category_id;
         $product->brand_id = $request->brand_id;
 

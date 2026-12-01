@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -34,6 +36,10 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
+        if ($request->input('return_to') === 'account') {
+            return Redirect::route('users.index', ['tab' => 'details'])->with('status', 'profile-updated');
+        }
+
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
@@ -46,11 +52,21 @@ class ProfileController extends Controller
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
+        $deleted = DB::transaction(function () use ($request) {
+            $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            if ($user->orders()->exists()) {
+                return false;
+            }
+            $user->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return back()->withErrors(['password' => 'Accounts with orders cannot be deleted.'], 'userDeletion');
+        }
 
         Auth::logout();
-
-        $user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -71,12 +71,12 @@
                                 </td>
                                 <td class="px-6 py-4 text-sm font-medium text-gray-800">
                                     @if ($coupon->type === 'fixed')
-                                        ${{ number_format($coupon->value, 2) }}
+                                        Rp {{ number_format($coupon->value, 2, ',', '.') }}
                                     @else
                                         {{ number_format($coupon->value, 2) }}%
                                     @endif
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-600">${{ number_format($coupon->cart_value, 2) }}
+                                <td class="px-6 py-4 text-sm text-gray-600">Rp {{ number_format($coupon->cart_value, 2, ',', '.') }}
                                 </td>
                                 <td class="px-6 py-4">
                                     <span class="text-sm text-gray-600"><i class="fa-regular fa-calendar mr-1"></i>

@@ -6,9 +6,14 @@ use App\Http\Controllers\CartController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserAddressController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\MidtransNotificationController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
@@ -19,9 +24,16 @@ use App\Http\Middleware\AuthAdmin;
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/{slug}', [ShopController::class, 'productDetails'])->name('shop.product.details');
+Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 
 Route::controller(CartController::class)->group(function () {
     Route::get('/cart', 'index')->name('cart.index');
+    Route::post('/cart/coupon', 'applyCoupon')->name('cart.coupon.apply');
+    Route::delete('/cart/coupon', 'removeCoupon')->name('cart.coupon.remove');
+    Route::get('/cart/shipping/locations/{level}', 'shippingLocations')->whereIn('level', ['province', 'city', 'district', 'subdistrict'])->middleware('throttle:60,1')->name('cart.shipping.locations');
+    Route::post('/cart/shipping/calculate', 'calculateShipping')->middleware('throttle:30,1')->name('cart.shipping.calculate');
+    Route::post('/cart/shipping/select', 'selectShipping')->name('cart.shipping.select');
 
     Route::post('/cart/add', 'add_to_cart')->name('cart.add');
 
@@ -61,10 +73,19 @@ Route::get('/dashboard', function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/addresses/{type}/edit', [UserAddressController::class, 'edit'])->whereIn('type', ['billing', 'shipping'])->name('users.addresses.edit');
+    Route::put('/users/addresses/{type}', [UserAddressController::class, 'update'])->whereIn('type', ['billing', 'shipping'])->name('users.addresses.update');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store')->block(60, 10);
+    Route::get('/orders', [CheckoutController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [CheckoutController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/pay', [CheckoutController::class, 'pay'])->name('orders.pay');
 });
+
+Route::post('/midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');
 
 Route::middleware([AuthAdmin::class])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
@@ -105,7 +126,13 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::put('/admin/customers/{id}', [CustomerController::class, 'update'])->name('admin.customers.update');
     Route::delete('/admin/customers/{id}', [CustomerController::class, 'destroy'])->name('admin.customers.destroy');
 
-    Route::get('/admin/orders', [AdminController::class, 'order'])->name('admin.orders');
+    Route::get('/admin/orders', [OrderController::class, 'index'])->name('admin.orders');
+    Route::get('/admin/orders/create', [OrderController::class, 'create'])->name('admin.orders.create');
+    Route::post('/admin/orders', [OrderController::class, 'store'])->name('admin.orders.store');
+    Route::get('/admin/orders/{order}', [OrderController::class, 'show'])->name('admin.orders.show');
+    Route::put('/admin/orders/{order}', [OrderController::class, 'update'])->name('admin.orders.update');
+    Route::get('/admin/contact-messages', [ContactController::class, 'messages'])->name('admin.contact-messages.index');
+    Route::get('/admin/contact-messages/{message}', [ContactController::class, 'show'])->name('admin.contact-messages.show');
     Route::get('/admin/reviews', [AdminController::class, 'review'])->name('admin.reviews');
     Route::get('/admin/setting', [AdminController::class, 'setting'])->name('admin.settings');
 });

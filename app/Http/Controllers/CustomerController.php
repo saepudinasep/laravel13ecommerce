@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -21,6 +22,7 @@ class CustomerController extends Controller
 
         $customers = User::query()
             ->where('utype', 'USR')
+            ->withCount('orders')
             ->when(isset($filters['search']) && $filters['search'] !== '', function ($query) use ($filters) {
                 $search = $filters['search'];
                 $query->where(function ($query) use ($search) {
@@ -82,7 +84,19 @@ class CustomerController extends Controller
 
     public function destroy(int $id): RedirectResponse
     {
-        $this->findCustomer($id)->delete();
+        $deleted = DB::transaction(function () use ($id) {
+            $customer = User::where('utype', 'USR')->whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($customer->orders()->exists()) {
+                return false;
+            }
+            $customer->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return redirect()->route('admin.customers')->withErrors(['customer' => 'Customers with orders cannot be deleted.']);
+        }
 
         return redirect()->route('admin.customers')->with('success', 'Customer deleted permanently.');
     }

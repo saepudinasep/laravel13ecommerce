@@ -50,9 +50,9 @@
                 $cart = Cart::instance('cart');
                 $cartItems = $cart->content();
 
-                $subtotal = $cart->subTotal();
-                $tax = $cart->subTax();
-                $total = $cart->total();
+                $subtotal = $totals['subtotal'];
+                $total = $totals['total'];
+                $tax = $totals['tax'];
             @endphp
 
             {{-- EMPTY CART --}}
@@ -152,7 +152,7 @@
 
                                             <div class="text-sm mt-1">
                                                 <span class="text-primary font-bold">
-                                                    ${{ number_format($item->price, 2) }}
+                                                    Rp {{ number_format($item->price, 2, ',', '.') }}
                                                 </span>
                                             </div>
 
@@ -198,7 +198,7 @@
                                         {{-- TOTAL PRICE --}}
                                         <td class="py-4 px-4 font-bold text-primary">
 
-                                            ${{ number_format($item->subtotal, 2) }}
+                                            Rp {{ number_format($item->subtotal, 2, ',', '.') }}
 
                                         </td>
 
@@ -280,40 +280,40 @@
                                 Estimate your shipping fee.
                             </p>
 
-                            <form class="space-y-4">
-
-                                <select
-                                    class="w-full border p-3 rounded bg-white focus:outline-none focus:border-primary">
-
-                                    <option value="">Select a country...</option>
-                                    <option value="Indonesia">Indonesia</option>
-                                    <option value="Malaysia">Malaysia</option>
-                                    <option value="Singapore">Singapore</option>
-
-                                </select>
-
-                                <select
-                                    class="w-full border p-3 rounded bg-white focus:outline-none focus:border-primary">
-
-                                    <option value="">Select a province...</option>
-                                    <option value="West Java">West Java</option>
-                                    <option value="Central Java">Central Java</option>
-                                    <option value="East Java">East Java</option>
-
-                                </select>
-
-                                <input type="text" placeholder="Postcode"
-                                    class="w-full border p-3 rounded focus:outline-none focus:border-primary">
-
-                                <button type="button"
-                                    class="bg-sky-800 text-white px-6 py-3 rounded hover:bg-primary transition w-full">
-
-                                    Update Totals
-
-                                </button>
-
+                            <form id="shipping-location-form" method="POST" action="{{ route('cart.shipping.calculate') }}"
+                                data-locations-url="{{ route('cart.shipping.locations', ['level' => '__LEVEL__']) }}" class="space-y-4">
+                                @csrf
+                                @foreach (['province' => 'Province', 'city' => 'City / Regency', 'district' => 'District', 'subdistrict' => 'Village / Subdistrict'] as $level => $label)
+                                    <div>
+                                        <label for="shipping-{{ $level }}" class="block text-sm mb-1">{{ $label }}</label>
+                                        <select id="shipping-{{ $level }}" name="{{ $level }}" required disabled
+                                            class="w-full border p-3 rounded bg-white">
+                                            <option value="">Select {{ strtolower($label) }}</option>
+                                        </select>
+                                    </div>
+                                @endforeach
+                                <p id="shipping-location-status" class="text-sm text-gray-600" role="status" aria-live="polite">Loading provinces...</p>
+                                <button id="retry-shipping-locations" type="button" class="hidden text-primary text-sm">Retry loading locations</button>
+                                <button id="find-shipping-rates" disabled class="bg-sky-800 text-white px-6 py-3 rounded w-full disabled:opacity-50">Find JNE rates</button>
+                                <noscript><p class="text-sm text-red-700">JavaScript is required to select a shipping destination.</p></noscript>
                             </form>
-
+                            @if (session('shipping_rates'))
+                                <form id="shipping-service-form" method="POST" action="{{ route('cart.shipping.select') }}" class="space-y-4 mt-4">
+                                    @csrf
+                                    <p class="text-sm">Rates for {{ session('shipping_rate_location.label') }}</p>
+                                    <label for="rate" class="block text-sm">JNE service</label>
+                                    <select id="rate" name="rate" required class="w-full border p-3 rounded bg-white">
+                                        <option value="">Select service</option>
+                                        @foreach (session('shipping_rates') as $index => $rate)
+                                            <option value="{{ $index }}">{{ $rate['service'] }} — Rp {{ number_format($rate['cost'], 0, ',', '.') }} ({{ $rate['etd'] }})</option>
+                                        @endforeach
+                                    </select>
+                                    <button class="bg-sky-800 text-white px-6 py-3 rounded w-full">Update Totals</button>
+                                </form>
+                            @endif
+                            @if ($quote)
+                                <p class="mt-4 text-sm">Current shipping: JNE {{ $quote['rate']['service'] }} — {{ $quote['location']['label'] }}</p>
+                            @endif
                         </div>
 
                         {{-- COUPON --}}
@@ -327,12 +327,13 @@
                                 Enter your coupon code if you have one.
                             </p>
 
-                            <form class="space-y-4">
-
-                                <input type="text" placeholder="Enter coupon code..."
+                            <form action="{{ route('cart.coupon.apply') }}" method="POST" class="space-y-4">
+                                @csrf
+                                <label for="coupon-code" class="sr-only">Coupon code</label>
+                                <input id="coupon-code" name="code" type="text" required maxlength="255" value="{{ session('cart_coupon') }}" placeholder="Enter coupon code..."
                                     class="w-full border p-3 rounded focus:outline-none focus:border-primary">
 
-                                <button type="button"
+                                <button type="submit"
                                     class="bg-sky-800 text-white px-6 py-3 rounded hover:bg-primary transition w-full">
 
                                     Apply Coupon
@@ -340,6 +341,12 @@
                                 </button>
 
                             </form>
+                            @if (session('cart_coupon'))
+                                <form action="{{ route('cart.coupon.remove') }}" method="POST" class="mt-3">
+                                    @csrf @method('DELETE')
+                                    <button class="text-red-600 text-sm">Remove coupon</button>
+                                </form>
+                            @endif
 
                         </div>
 
@@ -359,9 +366,16 @@
                                     </span>
 
                                     <span class="font-bold">
-                                        ${{ number_format($subtotal, 2) }}
+                                        Rp {{ number_format($subtotal, 2, ',', '.') }}
                                     </span>
                                 </div>
+
+                                @if (session('cart_coupon'))
+                                    <div class="flex justify-between border-b pb-3">
+                                        <span>Discount ({{ session('cart_coupon') }})</span>
+                                        <span>- Rp {{ number_format($totals['discount'], 2, ',', '.') }}</span>
+                                    </div>
+                                @endif
 
                                 {{-- TAX --}}
                                 <div class="flex justify-between border-b pb-3">
@@ -371,12 +385,12 @@
                                         </span>
 
                                         <p class="text-xs text-gray-500">
-                                            10% VAT
+                                            10% VAT, including rounding
                                         </p>
                                     </div>
 
                                     <span class="font-bold">
-                                        ${{ number_format($tax, 2) }}
+                                        Rp {{ number_format($tax, 2, ',', '.') }}
                                     </span>
                                 </div>
 
@@ -387,7 +401,7 @@
                                     </span>
 
                                     <span class="text-sm text-gray-500">
-                                        Calculated at checkout
+                                        {{ $quote ? 'Rp ' . number_format($totals['shipping'], 0, ',', '.') : 'Not calculated' }}
                                     </span>
                                 </div>
 
@@ -398,13 +412,13 @@
                                     </span>
 
                                     <span class="font-bold text-lg text-primary">
-                                        ${{ number_format($total, 2) }}
+                                        Rp {{ number_format(round($total), 0, ',', '.') }}
                                     </span>
                                 </div>
 
                             </div>
 
-                            <a href="#"
+                            <a href="{{ route('checkout.create') }}"
                                 class="block bg-sky-800 text-white text-center px-6 py-3 rounded hover:bg-primary transition w-full">
 
                                 Proceed To Checkout
@@ -426,6 +440,79 @@
 
     {{-- QUANTITY SCRIPT --}}
     <script>
+        (() => {
+            const form = document.getElementById('shipping-location-form');
+            if (!form) return;
+
+            const levels = ['province', 'city', 'district', 'subdistrict'];
+            const labels = ['province', 'city / regency', 'district', 'village / subdistrict'];
+            const selects = levels.map(level => document.getElementById('shipping-' + level));
+            const status = document.getElementById('shipping-location-status');
+            const retry = document.getElementById('retry-shipping-locations');
+            const submit = document.getElementById('find-shipping-rates');
+            const serviceForm = document.getElementById('shipping-service-form');
+            let version = 0;
+            let failedIndex = 0;
+
+            function resetFrom(index) {
+                for (let i = index; i < selects.length; i++) {
+                    selects[i].replaceChildren(new Option('Select ' + labels[i], ''));
+                    selects[i].disabled = true;
+                }
+                submit.disabled = true;
+            }
+
+            async function load(index) {
+                const requestVersion = ++version;
+                resetFrom(index);
+                retry.classList.add('hidden');
+                status.textContent = 'Loading ' + labels[index] + '...';
+                const url = new URL(form.dataset.locationsUrl.replace('__LEVEL__', levels[index]), window.location.origin);
+                if (index > 0) url.searchParams.set('parent', selects[index - 1].value);
+
+                try {
+                    const response = await fetch(url, {headers: {'Accept': 'application/json'}});
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'Unable to load locations.');
+                    if (requestVersion !== version) return;
+                    if (!Array.isArray(result.data) || result.data.length === 0) {
+                        status.textContent = 'No ' + labels[index] + ' options found.';
+                        return;
+                    }
+                    for (const location of result.data) {
+                        const name = index === 3 ? location.name + ' (' + location.zip_code + ')' : location.name;
+                        selects[index].add(new Option(name, location.id));
+                    }
+                    selects[index].disabled = false;
+                    status.textContent = 'Select ' + labels[index] + '.';
+                } catch (error) {
+                    if (requestVersion !== version) return;
+                    failedIndex = index;
+                    status.textContent = error.message || 'Unable to load locations.';
+                    retry.classList.remove('hidden');
+                }
+            }
+
+            selects.forEach((select, index) => {
+                select.addEventListener('change', () => {
+                    ++version;
+                    resetFrom(index + 1);
+                    retry.classList.add('hidden');
+                    if (serviceForm) serviceForm.classList.add('hidden');
+                    if (!select.value) {
+                        status.textContent = 'Select ' + labels[index] + '.';
+                    } else if (index < selects.length - 1) {
+                        load(index + 1);
+                    } else {
+                        status.textContent = 'Find new rates to apply this destination.';
+                        submit.disabled = false;
+                    }
+                });
+            });
+            retry.addEventListener('click', () => load(failedIndex));
+            load(0);
+        })();
+
         function updateCartQty(button, amount) {
 
             const form = button.closest('.quantity-form');

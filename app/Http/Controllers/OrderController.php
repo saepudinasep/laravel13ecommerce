@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use App\Services\OrderService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class OrderController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', Rule::in(['pending', 'processing', 'shipped', 'delivered', 'cancelled'])],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $orders = Order::with('user')
+            ->when(isset($filters['search']) && $filters['search'] !== '', function ($query) use ($filters) {
+                $search = $filters['search'];
+                $query->where(function ($query) use ($search) {
+                    $query->where('reference', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($query) => $query->where('name', 'like', "%{$search}%"));
+                    if (preg_match('/^(?:#?ORD-)?([0-9]+)$/i', $search, $matches)) {
+                        $query->orWhere('id', (int) $matches[1]);
+                    }
+                });
+            })
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['date'] ?? null, fn ($query, $date) => $query->whereDate('created_at', $date))
+            ->latest('id')->paginate(12)->withQueryString();
+
+        return view('admin.order', compact('orders'));
+    }
+
+    public function create(): View
+    {
+        return view('admin.order-create', [
+            'customers' => User::where('utype', 'USR')->where('status', 'active')->orderBy('name')->get(),
+            'products' => Product::where('status', true)->where('stock_status', 'instock')->where('quantity', '>', 0)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(Request $request, OrderService $orders): RedirectResponse
+    {
+        $data = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'shipping_name' => ['required', 'string', 'max:255'],
+            'shipping_phone' => ['required', 'string', 'max:30'],
+            'shipping_address' => ['required', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
+            'items.*.product_id' => ['required', 'integer', 'min:1'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
+        ]);
+        $order = $orders->create(User::findOrFail($data['user_id']), $data['items'], $data);
+
+        return redirect()->route('admin.orders.show', $order)->with('success', 'Order created. The customer can pay from their order page.');
+    }
+
+    public function show(Order $order): View
+    {
+        return view('admin.order-show', ['order' => $order->load(['user', 'items'])]);
+    }
+
+    public function update(Request $request, Order $order, OrderService $orders): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['processing', 'shipped', 'delivered', 'cancelled'])],
+        ]);
+        DB::transaction(function () use ($order, $data, $orders) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $next = $data['status'];
+            if ($next === 'cancelled' && $order->status === 'pending' && $order->payment_status === 'unpaid' && ! $order->payment_request_started_at) {
+                $orders->cancelLocked($order);
+
+                return;
+            }
+            $allowed = ['pending' => 'processing', 'processing' => 'shipped', 'shipped' => 'delivered'];
+            if ($order->payment_status !== 'paid' || ($allowed[$order->status] ?? null) !== $next) {
+                throw ValidationException::withMessages([
+                    'status' => 'This status change is not allowed. Orders with a payment token can only be cancelled after Midtrans confirms cancellation or expiry.',
+                ]);
+            }
+            $order->status = $next;
+            $order->save();
+        }, attempts: 3);
+
+        return back()->with('success', 'Order updated successfully.');
+    }
+}

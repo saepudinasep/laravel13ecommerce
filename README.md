@@ -25,7 +25,25 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 
 Administrators can manage customer accounts at `/admin/customers`. Customers are stored in `users` with `utype` set to `USR`; the status column is added by the customer status migration. Run `php artisan migrate` before using this feature.
 
-Blocked accounts cannot sign in and existing sessions are logged out on their next web request. Deleting a customer permanently removes the user. Orders and total spent are not yet available; define how future orders and reviews are retained when a customer is deleted.
+Blocked accounts cannot sign in and existing sessions are logged out on their next web request. Customers with orders cannot be deleted; other customer deletions are permanent. Total spent is not yet available.
+
+In My Account, customers can update their name, email and password under Account Details. Their phone number is displayed read-only and can be changed by an administrator.
+
+## Contact messages
+
+Visitors can send a message through `/contact`, including without signing in. Messages are stored in the database and can be read under Contact Messages in the admin panel; they are not emailed. Run `php artisan migrate` before using this feature. Contact submissions are limited to five per minute per visitor. Public phone, email and address details are not configured yet.
+
+## Orders and Midtrans Sandbox
+
+Run `php artisan migrate` before using orders. Admins can create orders and advance paid orders through processing, shipping, and delivery. Customers can place orders from their cart and view them in My Account under Orders. Current product prices and stock are checked when the order is placed; stock is reserved immediately. Prices are IDR; coupons are applied to the subtotal before 10% VAT, and the final amount is rounded to whole rupiah. Admin-created orders have no coupon or shipping charge.
+
+Customer checkout requires a JNE rate selected in the cart. Choose the destination using the province, city, district and village dropdowns; JavaScript is required. Set `RAJAONGKIR_API_KEY` and `RAJAONGKIR_ORIGIN_ID` in the local `.env`, without committing either credential. The origin must be the RajaOngkir V2 destination ID for **Kampung Tengah, Kramat Jati, Jakarta Timur**; find the exact ID using the [destination search API](https://rajaongkir.com/docs/shipping-cost/endpoint-rajaongkir-for-search-base/search-destination-rajaongkir) and your own API key. Multiple postal codes may match: select the one for the actual dispatch address. Shipping quotes expire after 30 minutes and must be recalculated if the cart or product weights change. Products already in the database receive a default weight of 1000 grams; update each to its actual shipping weight. New products require a weight in grams.
+
+Customers can save separate billing and shipping addresses in My Account. Checkout prefills the saved shipping address and can optionally update it; each order retains its own shipping address snapshot. The order confirmation page displays that address and offers the existing Midtrans payment flow.
+
+Set `MIDTRANS_SERVER_KEY` and `MIDTRANS_CLIENT_KEY` in the local `.env` to the corresponding **sandbox** keys. Never commit the keys. Set the Midtrans sandbox HTTP notification URL to the publicly reachable HTTPS URL `/midtrans/notification`. Localhost alone cannot receive Midtrans notifications. Payment is marked paid only after a signed notification is checked against the Midtrans status API; browser callbacks do not confirm payment. No production Midtrans endpoint is configured.
+
+An unpaid order can be cancelled by an admin only before payment preparation starts. After that, stock is restored only when Midtrans confirms cancellation, expiry, denial, or failure. A Snap page abandoned before a payment method is selected may not generate a status notification, so its stock can remain reserved. If requesting a Snap token fails or times out, the order remains reserved and payment retries are disabled because Midtrans may have received the request; reconcile the order with Midtrans before taking any action. Refunds and automatic reconciliation are not implemented. Do not use this sandbox implementation for real payments without completing and testing those operational workflows.
 
 ## Learning Laravel
 

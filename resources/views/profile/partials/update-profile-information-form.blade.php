@@ -1,4 +1,5 @@
 <section>
+    @unless ($returnToAccount ?? false)
     <header>
         <h2 class="text-lg font-medium text-gray-900">
             {{ __('Profile Information') }}
@@ -8,24 +9,38 @@
             {{ __("Update your account's profile information and email address.") }}
         </p>
     </header>
+    @endunless
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" class="{{ ($returnToAccount ?? false) ? 'space-y-4' : 'mt-6 space-y-6' }}">
         @csrf
         @method('patch')
+        @if ($returnToAccount ?? false)
+            <input type="hidden" name="return_to" value="account">
+        @endif
 
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
+        <div @class(['grid grid-cols-1 md:grid-cols-2 gap-4' => $returnToAccount ?? false])>
+            <div>
+                <x-input-label for="name" :value="__('Name')" />
+                <x-text-input id="name" name="name" type="text" class="{{ ($returnToAccount ?? false) ? 'w-full border p-3 rounded focus:outline-none focus:border-primary' : 'mt-1 block w-full' }}" :value="old('name', $user->name)" required autofocus autocomplete="name" />
+                <x-input-error class="mt-2" :messages="$errors->get('name')" />
+            </div>
+            @if ($returnToAccount ?? false)
+                <div>
+                    <label for="account-mobile" class="block mb-1 text-sm font-medium">Phone Number</label>
+                    <input id="account-mobile" type="tel" value="{{ $user->mobile }}" readonly
+                        class="w-full border p-3 rounded bg-gray-50">
+                    <p class="mt-1 text-sm text-gray-500">Contact an administrator to change your phone number.</p>
+                </div>
+            @endif
         </div>
 
         <div>
             <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
+            <x-text-input id="email" name="email" type="email" class="{{ ($returnToAccount ?? false) ? 'w-full border p-3 rounded focus:outline-none focus:border-primary' : 'mt-1 block w-full' }}" :value="old('email', $user->email)" required autocomplete="username" />
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
@@ -48,7 +63,11 @@
         </div>
 
         <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+            @if ($returnToAccount ?? false)
+                <button type="submit" class="bg-primary text-white px-6 py-3 rounded hover:bg-blue-600 transition shadow">Save Changes</button>
+            @else
+                <x-primary-button>{{ __('Save') }}</x-primary-button>
+            @endif
 
             @if (session('status') === 'profile-updated')
                 <p

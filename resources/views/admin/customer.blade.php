@@ -61,7 +61,7 @@
                                     <p class="text-sm text-gray-700">{{ $customer->email }}</p>
                                     <p class="text-xs text-gray-500">{{ $customer->mobile }}</p>
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-500">Not available yet</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">{{ $customer->orders_count }}</td>
                                 <td class="px-6 py-4 text-sm text-gray-500">Not available yet</td>
                                 <td class="px-6 py-4">
                                     <span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $customer->status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">

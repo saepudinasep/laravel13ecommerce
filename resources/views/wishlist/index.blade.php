@@ -153,12 +153,12 @@
 
                                                     @if ($product->sale_price && $product->sale_price < $product->regular_price)
                                                         <span class="line-through text-gray-400 mr-2">
-                                                            ${{ number_format($product->regular_price, 2) }}
+                                                            Rp {{ number_format($product->regular_price, 2, ',', '.') }}
                                                         </span>
                                                     @endif
 
                                                     <span class="text-primary font-bold">
-                                                        ${{ number_format($item->price, 2) }}
+                                                        Rp {{ number_format($item->price, 2, ',', '.') }}
                                                     </span>
 
                                                 </div>
@@ -208,7 +208,7 @@
 
                                         {{-- TOTAL PRICE --}}
                                         <td class="py-4 px-4 font-bold text-primary">
-                                            ${{ number_format($item->price * $item->qty, 2) }}
+                                            Rp {{ number_format($item->price * $item->qty, 2, ',', '.') }}
                                         </td>
 
                                         {{-- ADD TO CART --}}

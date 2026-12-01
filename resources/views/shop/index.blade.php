@@ -337,11 +337,11 @@
                                         <div class="flex items-center space-x-4 mb-2">
                                             @if ($product->sale_price && $product->sale_price < $product->regular_price)
                                                 <span class="text-xl text-gray-400 line-through">
-                                                    ${{ number_format($product->regular_price, 2) }}
+                                                    Rp {{ number_format($product->regular_price, 2, ',', '.') }}
                                                 </span>
                                             @endif
                                             <span class="text-2xl text-primary font-bold">
-                                                ${{ $product->sale_price ? number_format($product->sale_price, 2) : number_format($product->regular_price, 2) }}
+                                                Rp {{ $product->sale_price ? number_format($product->sale_price, 2, ',', '.') : number_format($product->regular_price, 2, ',', '.') }}
                                             </span>
                                         </div>
                                     </div>

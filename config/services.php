@@ -2,6 +2,16 @@
 
 return [
 
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+    ],
+
+    'rajaongkir' => [
+        'key' => env('RAJAONGKIR_API_KEY'),
+        'origin' => env('RAJAONGKIR_ORIGIN_ID'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
