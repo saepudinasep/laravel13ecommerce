@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
 
 // Route::get('/', function () {
@@ -30,6 +31,10 @@ Route::controller(CartController::class)->group(function () {
 
     Route::delete('/cart/clear', 'clear_cart')
         ->name('cart.clear');
+});
+
+Route::controller(WishlistController::class)->group(function () {
+    Route::post('/wishlist/add', 'add_to_wishlist')->name('wishlist.add');
 });
 
 Route::get('/dashboard', function () {
