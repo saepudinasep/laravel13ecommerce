@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Facades\Cart;
+use App\Models\StoreSetting;
+use App\Services\CartService;
 use Illuminate\Foundation\AliasLoader;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -13,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton('cart', function ($app) {
-            return new \App\Services\CartService();
+            return new CartService;
         });
     }
 
@@ -23,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $loader = AliasLoader::getInstance();
-        $loader->alias('Cart', \App\Facades\Cart::class);
+        $loader->alias('Cart', Cart::class);
+        View::composer('layouts.app', function ($view) {
+            $view->with('storeSettings', StoreSetting::current());
+        });
     }
 }

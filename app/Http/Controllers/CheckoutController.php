@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Facades\Cart;
 use App\Http\Requests\AddressRequest;
 use App\Models\Order;
+use App\Models\StoreSetting;
 use App\Services\CartPricing;
 use App\Services\MidtransService;
 use App\Services\OrderService;
@@ -32,6 +33,9 @@ class CheckoutController extends Controller
         if ($request->user()->utype !== 'USR') {
             abort(403);
         }
+        if (! StoreSetting::current()->is_online) {
+            return redirect()->route('cart.index')->with('error', 'The store is currently offline and cannot accept new orders.');
+        }
         $items = Cart::instance('cart')->content();
         if ($items->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
@@ -53,6 +57,9 @@ class CheckoutController extends Controller
     public function store(AddressRequest $request, OrderService $orders, ShippingService $shippingService): RedirectResponse
     {
         abort_unless($request->user()->utype === 'USR', 403);
+        if (! StoreSetting::current()->is_online) {
+            return redirect()->route('cart.index')->with('error', 'The store is currently offline and cannot accept new orders.');
+        }
         $address = $request->validated();
         $quote = $shippingService->selectedQuote(Cart::instance('cart')->content());
         foreach (['state' => 'province_name', 'city' => 'city_name', 'postal_code' => 'zip_code'] as $field => $locationField) {

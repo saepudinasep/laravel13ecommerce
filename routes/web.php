@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserAddressController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminSettingsController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CheckoutController;
@@ -134,7 +135,10 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::get('/admin/contact-messages', [ContactController::class, 'messages'])->name('admin.contact-messages.index');
     Route::get('/admin/contact-messages/{message}', [ContactController::class, 'show'])->name('admin.contact-messages.show');
     Route::get('/admin/reviews', [AdminController::class, 'review'])->name('admin.reviews');
-    Route::get('/admin/setting', [AdminController::class, 'setting'])->name('admin.settings');
+    Route::get('/admin/setting', [AdminSettingsController::class, 'index'])->name('admin.settings');
+    Route::put('/admin/setting/profile', [AdminSettingsController::class, 'updateProfile'])->name('admin.settings.profile');
+    Route::get('/admin/setting/avatar', [AdminSettingsController::class, 'avatar'])->name('admin.settings.avatar');
+    Route::put('/admin/setting/store', [AdminSettingsController::class, 'updateStore'])->name('admin.settings.store');
 });
 
 require __DIR__ . '/auth.php';

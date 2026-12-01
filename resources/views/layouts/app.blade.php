@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>{{ $storeSettings->name }}</title>
 
     <link href="{{ asset('favicon.ico') }}" rel="shortcut icon" type="image/x-icon" />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -49,7 +49,7 @@
             <div class="flex justify-between items-center">
                 <div class="w-1/4">
                     <a href="{{ route('home.index') }}">
-                        <img src="{{ asset('assets/images/logo.png') }}" alt="Logo" class="max-w-[200px]" />
+                        <img src="{{ asset('assets/images/logo.png') }}" alt="{{ $storeSettings->name }}" class="max-w-[200px]" />
                     </a>
                 </div>
 
@@ -146,7 +146,7 @@
                 </button>
 
                 <a href="{{ route('home.index') }}">
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="Logo" class="max-w-[120px]" />
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="{{ $storeSettings->name }}" class="max-w-[120px]" />
                 </a>
 
                 <div class="flex items-center space-x-5">
@@ -316,7 +316,7 @@
             </div>
 
             <div class="border-t border-gray-400 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-                <p class="text-sm">&copy; 2026 Surfside Media All rights reserved.</p>
+                <p class="text-sm">&copy; 2026 {{ $storeSettings->name }} All rights reserved.</p>
                 <img src="{{ asset('assets/images/payment.png') }}" alt="Payment" class="mt-4 md:mt-0" />
             </div>
         </div>

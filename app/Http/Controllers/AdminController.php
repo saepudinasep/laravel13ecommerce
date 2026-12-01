@@ -6,13 +6,59 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
 use Intervention\Image\Laravel\Facades\Image;
 
 class AdminController extends Controller
 {
     public function index()
     {
-        return view('admin.index');
+        $month = now()->startOfMonth();
+        $previousMonth = $month->copy()->subMonth();
+        $nextMonth = $month->copy()->addMonth();
+
+        $orders = Order::query()->selectRaw(
+            'COUNT(*) as total_orders,
+            COALESCE(SUM(CASE WHEN payment_status = ? THEN total ELSE 0 END), 0) as total_sales,
+            COUNT(CASE WHEN created_at >= ? AND created_at < ? THEN 1 END) as current_orders,
+            COUNT(CASE WHEN created_at >= ? AND created_at < ? THEN 1 END) as previous_orders,
+            COALESCE(SUM(CASE WHEN payment_status = ? AND created_at >= ? AND created_at < ? THEN total ELSE 0 END), 0) as current_sales,
+            COALESCE(SUM(CASE WHEN payment_status = ? AND created_at >= ? AND created_at < ? THEN total ELSE 0 END), 0) as previous_sales',
+            ['paid', $month, $nextMonth, $previousMonth, $month, 'paid', $month, $nextMonth, 'paid', $previousMonth, $month],
+        )->firstOrFail();
+        $customers = User::query()->where('utype', 'USR')->selectRaw(
+            'COUNT(*) as total_customers,
+            COUNT(CASE WHEN created_at >= ? AND created_at < ? THEN 1 END) as current_customers,
+            COUNT(CASE WHEN created_at >= ? AND created_at < ? THEN 1 END) as previous_customers',
+            [$month, $nextMonth, $previousMonth, $month],
+        )->firstOrFail();
+        $products = Product::query()->selectRaw(
+            'COUNT(*) as total_products, COUNT(CASE WHEN created_at >= ? AND created_at < ? THEN 1 END) as current_products',
+            [$month, $nextMonth],
+        )->firstOrFail();
+
+        return view('admin.index', [
+            'totalSales' => $orders->total_sales,
+            'totalOrders' => $orders->total_orders,
+            'totalCustomers' => $customers->total_customers,
+            'totalProducts' => $products->total_products,
+            'newProducts' => $products->current_products,
+            'salesTrend' => $this->monthlyChange((float) $orders->current_sales, (float) $orders->previous_sales),
+            'ordersTrend' => $this->monthlyChange((float) $orders->current_orders, (float) $orders->previous_orders),
+            'customersTrend' => $this->monthlyChange((float) $customers->current_customers, (float) $customers->previous_customers),
+            'recentOrders' => Order::with([
+                'user:id,name',
+                'items' => fn ($query) => $query->select('id', 'order_id', 'product_name')->orderBy('id'),
+            ])
+                ->orderByDesc('created_at')->orderByDesc('id')->limit(5)->get(),
+        ]);
+    }
+
+    private function monthlyChange(float $current, float $previous): ?float
+    {
+        return $previous > 0 ? round(($current - $previous) / $previous * 100, 1) : null;
     }
 
     public function brands()
@@ -233,8 +279,4 @@ class AdminController extends Controller
         return view('admin.review');
     }
 
-    public function setting()
-    {
-        return view('admin.setting');
-    }
 }

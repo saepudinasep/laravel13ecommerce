@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\StoreSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -15,6 +16,9 @@ class OrderService
     public function create(User $user, array $items, array $shipping, ?string $couponCode = null, ?array $quote = null): Order
     {
         return DB::transaction(function () use ($user, $items, $shipping, $couponCode, $quote) {
+            if (! StoreSetting::query()->whereKey(1)->lockForUpdate()->firstOrFail()->is_online) {
+                throw ValidationException::withMessages(['store' => 'The store is currently offline and cannot accept new orders.']);
+            }
             $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             if ($user->utype !== 'USR' || $user->status !== 'active') {
                 throw ValidationException::withMessages(['customer' => 'The customer must be an active customer.']);

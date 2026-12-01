@@ -29,6 +29,16 @@ Blocked accounts cannot sign in and existing sessions are logged out on their ne
 
 In My Account, customers can update their name, email and password under Account Details. Their phone number is displayed read-only and can be changed by an administrator.
 
+## Admin settings
+
+Run `php artisan migrate` before using settings. Administrators can update their own name, email, 10-digit phone number, password and profile photo (JPG, PNG or WebP, up to 2 MB). Photos are stored on Laravel's local disk and served only to the signed-in administrator.
+
+The store name appears in the storefront title and footer. Currency remains IDR. Taking the store offline prevents checkout and all new orders, including admin-created orders, while existing orders, payments and Midtrans notifications remain available. The order notification email is saved but no notifications are sent; two-factor authentication is not yet available.
+
+## Admin dashboard
+
+The dashboard counts all orders, customer accounts (including blocked customers), and products. Total sales is the sum of orders currently marked paid, including tax and shipping; refunded and partially refunded orders are excluded because refund amounts are not recorded. Monthly comparisons use the creation date and current payment status, not the payment date, in the application timezone. No percentage is shown when the previous month has no data. Recent Orders lists the five most recent orders.
+
 ## Contact messages
 
 Visitors can send a message through `/contact`, including without signing in. Messages are stored in the database and can be read under Contact Messages in the admin panel; they are not emailed. Run `php artisan migrate` before using this feature. Contact submissions are limited to five per minute per visitor. Public phone, email and address details are not configured yet.

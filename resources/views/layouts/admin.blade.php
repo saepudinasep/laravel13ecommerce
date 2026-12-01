@@ -52,13 +52,13 @@
         <aside id="sidebar"
             class="fixed inset-y-0 left-0 z-50 w-64 bg-sky-800 text-gray-100 transition-transform transform -translate-x-full md:translate-x-0 md:static md:inset-0 flex flex-col">
             <div class="flex items-center justify-center h-16 bg-sky-700 border-b border-gray-800">
-                <a href="dashboard.php"><img src="{{ asset('assets/images/logo.png') }}" alt="Logo"
+                <a href="{{ route('admin.index') }}"><img src="{{ asset('assets/images/logo.png') }}" alt="Logo"
                         class="h-12" /></a>
             </div>
 
             <div class="flex-1 overflow-y-auto py-4">
                 <nav class="px-4 space-y-2">
-                    <a href="dashboard.php"
+                    <a href="{{ route('admin.index') }}"
                         class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                         <i class="fa-solid fa-gauge-high w-5 text-center"></i>
                         <span>Dashboard</span>
@@ -156,11 +156,15 @@
                     </button>
                     <div class="flex items-center gap-3">
                         <div class="text-right hidden sm:block">
-                            <p class="text-sm font-bold text-gray-700">Admin User</p>
-                            <p class="text-xs text-gray-500">Super Admin</p>
+                            <p class="text-sm font-bold text-gray-700">{{ auth()->user()->name }}</p>
+                            <p class="text-xs text-gray-500">Admin</p>
                         </div>
-                        <img src="https://i.pravatar.cc/150?img=12" alt="Admin"
-                            class="w-10 h-10 rounded-full border border-gray-200">
+                        @if (auth()->user()->avatar_path)
+                            <img src="{{ route('admin.settings.avatar') }}" alt="Admin"
+                                class="w-10 h-10 rounded-full border border-gray-200 object-cover">
+                        @else
+                            <span class="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center bg-gray-100 text-gray-500"><i class="fa-solid fa-user"></i></span>
+                        @endif
                     </div>
                 </div>
             </header>
