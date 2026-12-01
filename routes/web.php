@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CouponController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
@@ -88,6 +89,8 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::delete('/admin/product-delete/{id}', [ProductController::class, 'productDelete'])->name('admin.product.delete');
     Route::delete('/admin/product-bulk-delete', [ProductController::class, 'productBulkDelete'])->name('admin.product.bulk.delete');
     Route::get('/admin/products-export', [ProductController::class, 'productExport'])->name('admin.products.export');
+
+    Route::get('/admin/coupons', [CouponController::class, 'coupons'])->name('admin.coupons');
 });
 
 require __DIR__ . '/auth.php';
