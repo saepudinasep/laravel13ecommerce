@@ -34,7 +34,7 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'mobile' => ['required', 'string', 'digits:10', 'unique:' . User::class],
+            'mobile' => ['required', 'string', 'digits_between:11,13', 'unique:' . User::class],
             // 'utype' => ['required', 'string', 'in:USR,ADM'],
         ]);
 

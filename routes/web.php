@@ -143,14 +143,14 @@ Route::middleware([AuthAdmin::class])->group(function () {
 
 require __DIR__ . '/auth.php';
 
-Route::get('/check-gd', function () {
-    return response()->json([
-        'php_version' => PHP_VERSION,
-        'php_binary' => PHP_BINARY,
-        'php_ini' => php_ini_loaded_file(),
-        'extension_dir' => ini_get('extension_dir'),
-        'gd_loaded' => extension_loaded('gd'),
-        'scanned_ini' => php_ini_scanned_files(),
-        'loaded_extensions' => get_loaded_extensions(),
-    ]);
-});
+// Route::get('/check-gd', function () {
+//     return response()->json([
+//         'php_version' => PHP_VERSION,
+//         'php_binary' => PHP_BINARY,
+//         'php_ini' => php_ini_loaded_file(),
+//         'extension_dir' => ini_get('extension_dir'),
+//         'gd_loaded' => extension_loaded('gd'),
+//         'scanned_ini' => php_ini_scanned_files(),
+//         'loaded_extensions' => get_loaded_extensions(),
+//     ]);
+// });

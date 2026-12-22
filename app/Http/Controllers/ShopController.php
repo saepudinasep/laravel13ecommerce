@@ -96,13 +96,17 @@ class ShopController extends Controller
 
     public function productDetails(string $slug)
     {
-        $product = Product::where('slug', $slug)->firstOrFail();
+        $product = Product::where('slug', $slug)
+            ->where('status', true)
+            ->firstOrFail(); // produk nonaktif menghasilkan 404
+
         $relatedProducts = Product::where('category_id', $product->category_id)
-            ->where('id', '!=', $product->id)
-            ->where('status', '1')
-            ->orderBy('created_at', 'desc')
+            ->whereKeyNot($product->id)
+            ->where('status', true)
+            ->latest()
             ->take(8)
             ->get();
+
         return view('shop.details', compact('product', 'relatedProducts'));
     }
 }

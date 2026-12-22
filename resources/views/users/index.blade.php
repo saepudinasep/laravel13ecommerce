@@ -22,12 +22,16 @@
 
                 <div class="w-full lg:w-3/4">
 
-                    <div id="dashboard" @class(['account-tab-content', 'hidden' => $activeTab !== 'dashboard'])>
+                    <div id="dashboard" @class([
+                        'account-tab-content',
+                        'hidden' => $activeTab !== 'dashboard',
+                    ])>
                         <div class="bg-white border rounded p-6">
                             <h4 class="text-xl font-bold mb-4">Dashboard</h4>
                             <div class="bg-blue-50 border-l-4 border-primary p-4 mb-6">
                                 <p>Hello, <strong>{{ Auth::user()->name }}</strong> (If Not
                                     <strong>{{ Auth::user()->name }} !</strong> <a href="{{ route('logout') }}"
+                                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
                                         class="text-primary hover:underline">Logout</a>)
                                 </p>
                             </div>
@@ -45,7 +49,10 @@
                         </div>
                     </div>
 
-                    <div id="downloads" @class(['account-tab-content', 'hidden' => $activeTab !== 'downloads'])>
+                    <div id="downloads" @class([
+                        'account-tab-content',
+                        'hidden' => $activeTab !== 'downloads',
+                    ])>
                         <div class="bg-white border rounded p-6">
                             <h4 class="text-xl font-bold mb-6">Download</h4>
                             <div class="overflow-x-auto">
@@ -92,7 +99,8 @@
                         <div class="bg-white border rounded p-6">
                             <h4 class="text-xl font-bold mb-6">Address</h4>
                             @if (session('address_success'))
-                                <div class="mb-6 p-4 bg-green-100 text-green-700 rounded">{{ session('address_success') }}</div>
+                                <div class="mb-6 p-4 bg-green-100 text-green-700 rounded">
+                                    {{ session('address_success') }}</div>
                             @endif
                             <div class="grid md:grid-cols-2 gap-8">
                                 @foreach (['billing' => 'Billing', 'shipping' => 'Shipping'] as $type => $label)
@@ -101,19 +109,25 @@
                                         <h5 class="font-bold text-lg mb-2">{{ $label }} Address</h5>
                                         @if ($savedAddress)
                                             <address class="not-italic text-sm text-gray-600 mb-4">
-                                                <strong class="block text-gray-800 text-base mb-1">{{ $savedAddress->name }}</strong>
+                                                <strong
+                                                    class="block text-gray-800 text-base mb-1">{{ $savedAddress->name }}</strong>
                                                 {{ $savedAddress->address }}<br>
                                                 {{ $savedAddress->locality }}<br>
-                                                {{ $savedAddress->city }}, {{ $savedAddress->state }} {{ $savedAddress->postal_code }}<br>
-                                                @if ($savedAddress->landmark) {{ $savedAddress->landmark }}<br> @endif
+                                                {{ $savedAddress->city }}, {{ $savedAddress->state }}
+                                                {{ $savedAddress->postal_code }}<br>
+                                                @if ($savedAddress->landmark)
+                                                    {{ $savedAddress->landmark }}<br>
+                                                @endif
                                                 Phone: {{ $savedAddress->phone }}
                                             </address>
                                         @else
-                                            <p class="text-sm text-gray-500 mb-4">No {{ strtolower($label) }} address saved.</p>
+                                            <p class="text-sm text-gray-500 mb-4">No {{ strtolower($label) }} address
+                                                saved.</p>
                                         @endif
                                         <a href="{{ route('users.addresses.edit', $type) }}"
                                             class="inline-block bg-primary text-white px-4 py-2 rounded hover:bg-blue-600 text-sm"><i
-                                                class="fa fa-edit"></i> {{ $savedAddress ? 'Edit' : 'Add' }} Address</a>
+                                                class="fa fa-edit"></i> {{ $savedAddress ? 'Edit' : 'Add' }}
+                                            Address</a>
                                     </div>
                                 @endforeach
                             </div>
@@ -124,8 +138,12 @@
                         <div class="bg-white border rounded p-6">
                             <h4 class="text-xl font-bold mb-6">Account Details</h4>
                             <div class="space-y-4">
-                                @include('profile.partials.update-profile-information-form', ['returnToAccount' => true])
-                                @include('profile.partials.update-password-form', ['returnToAccount' => true])
+                                @include('profile.partials.update-profile-information-form', [
+                                    'returnToAccount' => true,
+                                ])
+                                @include('profile.partials.update-password-form', [
+                                    'returnToAccount' => true,
+                                ])
                             </div>
                         </div>
                     </div>
@@ -143,7 +161,8 @@
 
         tabBtns.forEach(btn => {
             btn.addEventListener('click', (event) => {
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                    return;
                 event.preventDefault();
                 tabBtns.forEach(b => {
                     b.classList.remove('active');

@@ -31,7 +31,7 @@ class CustomerController extends Controller
                         ->orWhere('mobile', 'like', "%{$search}%");
                 });
             })
-            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['status'] ?? null, fn($query, $status) => $query->where('status', $status))
             ->orderBy('created_at', ($filters['sort'] ?? 'newest') === 'oldest' ? 'asc' : 'desc')
             ->orderBy('id', ($filters['sort'] ?? 'newest') === 'oldest' ? 'asc' : 'desc')
             ->paginate(12)
@@ -111,7 +111,7 @@ class CustomerController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users')->ignore($customer?->id)],
-            'mobile' => ['required', 'string', 'digits:10', Rule::unique('users')->ignore($customer?->id)],
+            'mobile' => ['required', 'string', 'digits_between:11,13', Rule::unique('users')->ignore($customer?->id)],
             'password' => [$customer ? 'nullable' : 'required', 'confirmed', Password::defaults()],
             'status' => ['required', Rule::in(['active', 'blocked'])],
         ]);
