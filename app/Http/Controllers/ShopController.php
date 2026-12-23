@@ -28,7 +28,7 @@ class ShopController extends Controller
                 break;
 
             case 'featured':
-                $query->orderBy('is_featured', 'desc')
+                $query->orderBy('featured', 'desc')
                     ->latest();
                 break;
 
@@ -59,12 +59,17 @@ class ShopController extends Controller
         }
 
         // Filter By Price
+        $highest = Product::where('status', true)
+            ->selectRaw('MAX(COALESCE(NULLIF(sale_price, 0), regular_price)) AS price')
+            ->value('price');
+        $priceCeiling = max(1000, (int) ceil($highest / 1000) * 1000);
+
         $minPrice = $request->input('min_price', 0);
-        $maxPrice = $request->input('max_price', 1000);
+        $maxPrice = $request->input('max_price', $priceCeiling);
 
         // Validasi harga
         $minPrice = is_numeric($minPrice) ? max(0, (float) $minPrice) : 0;
-        $maxPrice = is_numeric($maxPrice) ? max(0, (float) $maxPrice) : 1000;
+        $maxPrice = is_numeric($maxPrice) ? max(0, (float) $maxPrice) : $priceCeiling;
 
         // Pastikan minimum tidak lebih besar dari maksimum
         if ($minPrice > $maxPrice) {
@@ -91,7 +96,7 @@ class ShopController extends Controller
         $brands = Brand::withCount('products')->orderBy('name', 'asc')->get();
         $categories = Category::withCount('products')->orderBy('name', 'asc')->get();
 
-        return view('shop.index', compact('products', 'brands', 'categories'));
+        return view('shop.index', compact('products', 'brands', 'categories', 'priceCeiling'));
     }
 
     public function productDetails(string $slug)

@@ -114,7 +114,7 @@
 
                         @php
                             $minPrice = (int) request('min_price', 0);
-                            $maxPrice = (int) request('max_price', 1000);
+                            $maxPrice = (int) request('max_price', $priceCeiling);
 
                             if ($minPrice > $maxPrice) {
                                 [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
@@ -136,18 +136,18 @@
                                 class="absolute w-full h-1 bg-transparent appearance-none top-6 left-0 pointer-events-none z-20 custom-range-slider price-slider">
 
                             <!-- Maximum Price -->
-                            <input type="range" name="max_price" min="0" max="1000" step="10"
-                                value="{{ $maxPrice }}" id="range-max"
+                            <input type="range" name="max_price" min="0" max="{{ $priceCeiling }}"
+                                step="1000" value="{{ $maxPrice }}" id="range-max"
                                 class="absolute w-full h-1 bg-transparent appearance-none top-6 left-0 pointer-events-none z-20 custom-range-slider price-slider">
 
                             <!-- Price Display -->
                             <div class="flex justify-between mt-4 text-sm font-medium text-gray-600">
                                 <span>
-                                    Min: $<span id="price-min-display">{{ $minPrice }}</span>
+                                    Min: Rp. <span id="price-min-display">{{ $minPrice }}</span>
                                 </span>
 
                                 <span>
-                                    Max: $<span id="price-max-display">{{ $maxPrice }}</span>
+                                    Max: Rp. <span id="price-max-display">{{ $maxPrice }}</span>
                                 </span>
                             </div>
                         </div>
@@ -341,7 +341,8 @@
                                                 </span>
                                             @endif
                                             <span class="text-2xl text-primary font-bold">
-                                                Rp {{ $product->sale_price ? number_format($product->sale_price, 2, ',', '.') : number_format($product->regular_price, 2, ',', '.') }}
+                                                Rp
+                                                {{ $product->sale_price ? number_format($product->sale_price, 2, ',', '.') : number_format($product->regular_price, 2, ',', '.') }}
                                             </span>
                                         </div>
                                     </div>
@@ -540,7 +541,7 @@
             // Reset Price
             document.getElementById('reset-price').addEventListener('click', function() {
                 minSlider.value = 0;
-                maxSlider.value = 1000;
+                maxSlider.value = {{ $priceCeiling }};
 
                 updatePriceRange();
 
