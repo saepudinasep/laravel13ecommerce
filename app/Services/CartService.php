@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Product;
+use App\Models\SavedCart;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
 class CartService
@@ -70,7 +73,7 @@ class CartService
 
         $this->lastRowid = $rowId;
 
-        Session::put("cart.{$this->instance}", $cart);
+        $this->store($cart);
         $this->invalidateShipping();
 
         return $this;
@@ -100,7 +103,7 @@ class CartService
         if ($item) {
             $item->associatedModel = $model;
             $cart->put($this->lastRowid, $item);
-            Session::put("cart.{$this->instance}", $cart);
+            $this->store($cart);
         }
         return $this;
     }
@@ -136,7 +139,7 @@ class CartService
         }
 
         $item->subtotal = $item->qty * $item->price;
-        Session::put("cart.{$this->instance}", $cart);
+        $this->store($cart);
         $this->invalidateShipping();
         return true;
     }
@@ -145,14 +148,62 @@ class CartService
     {
         $cart = $this->getChart();
         $cart->forget($rowId);
-        Session::put("cart.{$this->instance}", $cart);
+        $this->store($cart);
         $this->invalidateShipping();
     }
 
     public function destroy(): void
     {
         Session::forget("cart.{$this->instance}");
+        $this->persist(collect());
         $this->invalidateShipping();
+    }
+
+    protected function store(Collection $cart): void
+    {
+        Session::put("cart.{$this->instance}", $cart);
+        $this->persist($cart);
+    }
+
+    /** Simpan salinan cart/wishlist milik user yang login ke database. */
+    protected function persist(Collection $cart): void
+    {
+        if (! Auth::check()) {
+            return;
+        }
+
+        $key = ['user_id' => Auth::id(), 'instance' => $this->instance];
+
+        if ($cart->isEmpty()) {
+            SavedCart::where($key)->delete();
+
+            return;
+        }
+
+        SavedCart::updateOrCreate($key, ['content' => $cart->map(fn($item) => (array) $item)->all()]);
+    }
+
+    /** Gabungkan data tersimpan dengan isi session saat user login. */
+    public function restore(int $userId): void
+    {
+        foreach (['cart', 'wishlist'] as $instance) {
+            $this->instance($instance);
+            $session = $this->getChart();
+            $saved = collect(SavedCart::where('user_id', $userId)->where('instance', $instance)->value('content') ?? []);
+            $active = Product::whereIn('id', $saved->pluck('id'))->where('status', true)->pluck('id')->all();
+
+            foreach ($saved as $rowId => $item) {
+                // Isi session (terbaru) lebih diutamakan
+                if (! $session->has($rowId) && in_array($item['id'], $active)) {
+                    $session->put($rowId, (object) $item);
+                }
+            }
+
+            if ($session->isNotEmpty()) {
+                $this->store($session);
+                $this->invalidateShipping();
+            }
+        }
     }
 
     protected function invalidateShipping(): void
