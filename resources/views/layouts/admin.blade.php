@@ -58,11 +58,13 @@
 
             <div class="flex-1 overflow-y-auto py-4">
                 <nav class="px-4 space-y-2">
-                    <a href="{{ route('admin.index') }}"
-                        class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
-                        <i class="fa-solid fa-gauge-high w-5 text-center"></i>
-                        <span>Dashboard</span>
-                    </a>
+                    @if (auth()->user()->utype === 'ADM')
+                        <a href="{{ route('admin.index') }}"
+                            class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
+                            <i class="fa-solid fa-gauge-high w-5 text-center"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    @endif
 
                     <p class="px-4 text-xs font-semibold text-gray-300 uppercase mt-4 mb-2">Management</p>
 
@@ -84,48 +86,61 @@
                         <span>Brands</span>
                     </a>
 
-                    <a href="{{ route('admin.coupons') }}"
-                        class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
-                        <i class="fa-solid fa-ticket w-5 text-center"></i>
-                        <span>Coupons</span>
-                    </a>
+                    @if (auth()->user()->utype === 'ADM')
+                        <a href="{{ route('admin.coupons') }}"
+                            class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
+                            <i class="fa-solid fa-ticket w-5 text-center"></i>
+                            <span>Coupons</span>
+                        </a>
+                    @endif
 
                     <a href="{{ route('admin.orders') }}"
                         class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                         <i class="fa-solid fa-cart-shopping w-5 text-center"></i>
                         <span>Orders</span>
                     </a>
+
                     <a href="{{ route('admin.stock.movements') }}"
                         class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                         <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
                         <span>Stock History</span>
                     </a>
-                    <a href="{{ route('admin.customers') }}"
-                        class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
-                        <i class="fa-solid fa-users w-5 text-center"></i>
-                        <span>Customers</span>
-                    </a>
-                    <a href="{{ route('admin.banners') }}"
-                        class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
-                        <i class="fa-solid fa-image w-5 text-center"></i>
-                        <span>Banners</span>
-                    </a>
+
+                    @if (auth()->user()->utype === 'ADM')
+                        <a href="{{ route('admin.customers') }}"
+                            class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
+                            <i class="fa-solid fa-users w-5 text-center"></i>
+                            <span>Customers</span>
+                        </a>
+                    @endif
+
+                    @if (auth()->user()->utype === 'ADM')
+                        <a href="{{ route('admin.banners') }}"
+                            class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
+                            <i class="fa-solid fa-image w-5 text-center"></i>
+                            <span>Banners</span>
+                        </a>
+                    @endif
+
                     <a href="{{ route('admin.contact-messages.index') }}"
                         class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                         <i class="fa-regular fa-envelope w-5 text-center"></i>
                         <span>Contact Messages</span>
                     </a>
+
                     <a href="{{ route('admin.reviews') }}"
                         class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                         <i class="fa-regular fa-star w-5 text-center"></i>
                         <span>Reviews</span>
                     </a>
 
-                    <a href="{{ route('admin.reports') }}"
-                        class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
-                        <i class="fa-solid fa-chart-column w-5 text-center"></i>
-                        <span>Sales Report</span>
-                    </a>
+                    @if (auth()->user()->utype === 'ADM')
+                        <a href="{{ route('admin.reports') }}"
+                            class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
+                            <i class="fa-solid fa-chart-column w-5 text-center"></i>
+                            <span>Sales Report</span>
+                        </a>
+                    @endif
 
                     <p class="px-4 text-xs font-semibold text-gray-300 uppercase mt-4 mb-2">Settings</p>
 
@@ -173,7 +188,8 @@
                     <div class="flex items-center gap-3">
                         <div class="text-right hidden sm:block">
                             <p class="text-sm font-bold text-gray-700">{{ auth()->user()->name }}</p>
-                            <p class="text-xs text-gray-500">Admin</p>
+                            <p class="text-xs text-gray-500">{{ auth()->user()->utype === 'ADM' ? 'Admin' : 'Staff' }}
+                            </p>
                         </div>
                         @if (auth()->user()->avatar_path)
                             <img src="{{ route('admin.settings.avatar') }}" alt="Admin"

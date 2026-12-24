@@ -49,7 +49,8 @@
             <div class="flex justify-between items-center">
                 <div class="w-1/4">
                     <a href="{{ route('home.index') }}">
-                        <img src="{{ asset('assets/images/logo.png') }}" alt="{{ $storeSettings->name }}" class="max-w-[200px]" />
+                        <img src="{{ asset('assets/images/logo.png') }}" alt="{{ $storeSettings->name }}"
+                            class="max-w-[200px]" />
                     </a>
                 </div>
 
@@ -61,7 +62,8 @@
                             <li><a href="{{ route('cart.index') }}" class="hover:text-primary transition">Cart</a></li>
                             <li><a href="{{ route('wishlist.index') }}"
                                     class="hover:text-primary transition">Wishlist</a></li>
-                            <li><a href="{{ route('contact.index') }}" class="hover:text-primary transition">Contact</a></li>
+                            <li><a href="{{ route('contact.index') }}"
+                                    class="hover:text-primary transition">Contact</a></li>
                         </ul>
                     </nav>
                 </div>
@@ -119,7 +121,7 @@
                                         class="block px-4 py-2 hover:bg-gray-100 text-sm">Sign
                                         Up</a></li>
                             @else
-                                <li><a href='{{ Auth::user()->utype === 'ADM' ? route('admin.index') : route('users.index') }}'
+                                <li><a href='{{ in_array(Auth::user()->utype, ['ADM', 'STF']) ? route('admin.index') : route('users.index') }}'
                                         class="block px-4 py-2 hover:bg-gray-100 text-sm">My
                                         Account</a></li>
                                 <li><a href="{{ route('logout') }}"
@@ -146,7 +148,8 @@
                 </button>
 
                 <a href="{{ route('home.index') }}">
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="{{ $storeSettings->name }}" class="max-w-[120px]" />
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="{{ $storeSettings->name }}"
+                        class="max-w-[120px]" />
                 </a>
 
                 <div class="flex items-center space-x-5">
@@ -197,7 +200,7 @@
                                 </li>
                             @else
                                 <li>
-                                    <a href="{{ Auth::user()->utype === 'ADM' ? route('admin.index') : route('users.index') }}"
+                                    <a href="{{ in_array(Auth::user()->utype, ['ADM', 'STF']) ? route('admin.index') : route('users.index') }}"
                                         class="block px-4 py-2 hover:bg-gray-100 text-sm text-gray-700">
                                         My Account
                                     </a>
@@ -298,7 +301,8 @@
                         <li><a href="about.php" class="hover:text-primary transition">About Us</a></li>
                         <li><a href="#" class="hover:text-primary transition">How to Shop</a></li>
                         <li><a href="#" class="hover:text-primary transition">FAQ</a></li>
-                        <li><a href="{{ route('contact.index') }}" class="hover:text-primary transition">Contact Us</a></li>
+                        <li><a href="{{ route('contact.index') }}" class="hover:text-primary transition">Contact
+                                Us</a></li>
                     </ul>
                 </div>
 

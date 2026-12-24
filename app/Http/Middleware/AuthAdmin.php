@@ -9,6 +9,20 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AuthAdmin
 {
+    /** Halaman yang boleh dibuka staff. Selain ini khusus admin. */
+    private const STAFF_PATHS = [
+        'admin/brand*',
+        'admin/categories',
+        'admin/category-*',
+        'admin/product*',
+        'admin/orders*',
+        'admin/stock-movements',
+        'admin/reviews*',
+        'admin/contact-messages*',
+        'admin/setting',
+        'admin/setting/profile',
+        'admin/setting/avatar',
+    ];
     /**
      * Handle an incoming request.
      *
@@ -16,10 +30,23 @@ class AuthAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->utype === 'ADM') {
+        $role = $request->user()?->utype;
+
+        if ($role === 'ADM') {
             return $next($request);
-        } else {
-            return redirect()->route('login')->with('error', 'You must be an administrator to access this page.');
         }
+
+        if ($role === 'STF') {
+            // Dashboard berisi angka penjualan, staff diarahkan ke pesanan
+            if ($request->is('admin')) {
+                return redirect()->route('admin.orders');
+            }
+
+            abort_unless($request->is(...self::STAFF_PATHS), 403);
+
+            return $next($request);
+        }
+
+        return redirect()->route('login')->with('error', 'You must be an administrator to access this page.');
     }
 }
