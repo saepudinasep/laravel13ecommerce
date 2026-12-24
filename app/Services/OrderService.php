@@ -84,7 +84,7 @@ class OrderService
                 }
             }
             $pricing = app(CartPricing::class);
-            $discount = $pricing->discount($subtotalCents, $couponCode, true);
+            $discount = $pricing->discount($subtotalCents, $couponCode, true, $user->id);
             $totals = $pricing->totals($subtotalCents, $discount, (int) ($quote['rate']['cost'] ?? 0));
             $total = $totals['total'];
             if ($total < 1) {
