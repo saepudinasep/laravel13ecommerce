@@ -22,7 +22,7 @@ php artisan key:generate
 # isi koneksi database di .env
 php artisan migrate
 php artisan storage:link
-php artisan db:seed --class=DemoSeeder
+php artisan db:seed --class=DatabaseSeeder
 php artisan serve
 ```
 

@@ -204,6 +204,8 @@ class OrderTest extends TestCase
         $this->postJson(route('midtrans.notification'), $payload)->assertOk();
         $this->postJson(route('midtrans.notification'), $payload)->assertOk();
         $this->assertSame('paid', $order->fresh()->payment_status);
+        $this->assertDatabaseCount('payments', 1);
+        $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'status' => 'settlement']);
         $this->assertSame(1, (int) $product->fresh()->quantity);
         $this->put(route('admin.orders.update', $order), ['status' => 'processing'])->assertSessionHasNoErrors();
         $this->assertSame('processing', $order->fresh()->status);
