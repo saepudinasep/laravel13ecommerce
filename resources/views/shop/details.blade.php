@@ -64,15 +64,15 @@
                         </span>
                     </div>
 
+                    @php
+                        $reviews = $product->reviews()->where('is_visible', true)->with('user')->latest()->get();
+                        $average = (int) round($reviews->avg('rating') ?? 0);
+                    @endphp
                     <div class="flex items-center mb-6 space-x-4">
-                        <div class="text-yellow-400 text-sm">
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-regular fa-star"></i>
-                        </div>
-                        <a href="#reviews" class="text-sm text-gray-500 hover:text-primary">( 1 Customer Review )</a>
+                        <span
+                            class="text-yellow-500">{{ str_repeat('★', $average) }}{{ str_repeat('☆', 5 - $average) }}</span>
+                        <a href="#details-tabs"
+                            class="text-sm text-gray-500 hover:text-primary">({{ $reviews->count() }} review)</a>
                     </div>
 
                     <p class="text-gray-600 mb-8 leading-relaxed">
@@ -167,8 +167,7 @@
                         <div class="flex items-center">
                             <span class="font-bold text-gray-800 w-24 inline-block">Share:</span>
                             <div class="flex space-x-4">
-                                <a href="#" class="hover:text-primary"><i
-                                        class="fa-brands fa-facebook-f"></i></a>
+                                <a href="#" class="hover:text-primary"><i class="fa-brands fa-facebook-f"></i></a>
                                 <a href="#" class="hover:text-primary"><i class="fa-brands fa-twitter"></i></a>
                                 <a href="#" class="hover:text-primary"><i
                                         class="fa-brands fa-pinterest-p"></i></a>
@@ -190,7 +189,7 @@
                 <button class="tab-btn active px-6 py-3 font-medium text-gray-600 hover:text-primary transition"
                     data-target="desc">Description</button>
                 <button class="tab-btn px-6 py-3 font-medium text-gray-600 hover:text-primary transition"
-                    data-target="review">Reviews (03)</button>
+                    data-target="review">Reviews ({{ $reviews->count() }})</button>
             </div>
 
             <div class="max-w-4xl mx-auto">
@@ -205,61 +204,7 @@
                 </div>
 
                 <div id="review" class="tab-content hidden">
-                    <div class="space-y-6 mb-10">
-                        <div class="flex gap-4">
-                            <img src="assets/images/author/author-1.png" class="w-16 h-16 rounded-full"
-                                alt="User">
-                            <div>
-                                <h6 class="font-bold">Rosie Silva <span
-                                        class="text-xs font-normal text-gray-500 ml-2">11/20/2023</span></h6>
-                                <div class="text-yellow-400 text-xs my-1">
-                                    <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i
-                                        class="fa fa-star"></i><i class="fa fa-star"></i>
-                                </div>
-                                <p class="text-sm">Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse
-                                    deleniti itaque velit explicabo at eum incidunt vel reprehenderit.</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-4">
-                            <img src="assets/images/author/author-2.png" class="w-16 h-16 rounded-full"
-                                alt="User">
-                            <div>
-                                <h6 class="font-bold">Aidyn Cody <span
-                                        class="text-xs font-normal text-gray-500 ml-2">11/20/2023</span></h6>
-                                <div class="text-yellow-400 text-xs my-1">
-                                    <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i
-                                        class="fa fa-star"></i><i class="fa fa-star-o"></i>
-                                </div>
-                                <p class="text-sm">Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse
-                                    deleniti itaque velit explicabo at eum incidunt vel reprehenderit.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded border">
-                        <h3 class="text-xl font-bold mb-4">Add a review</h3>
-                        <form class="space-y-4">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <input type="text" placeholder="Enter your name"
-                                    class="w-full border p-3 rounded focus:border-primary outline-none">
-                                <input type="email" placeholder="john.smith@example.com"
-                                    class="w-full border p-3 rounded focus:border-primary outline-none">
-                            </div>
-                            <div>
-                                <label class="block mb-2 font-medium">Rating:</label>
-                                <div
-                                    class="text-gray-400 hover:text-yellow-400 cursor-pointer text-lg inline-block transition">
-                                    <i class="fa fa-star-o"></i> <i class="fa fa-star-o"></i> <i
-                                        class="fa fa-star-o"></i> <i class="fa fa-star-o"></i> <i
-                                        class="fa fa-star-o"></i>
-                                </div>
-                            </div>
-                            <textarea placeholder="Write your comments here"
-                                class="w-full border p-3 rounded h-32 focus:border-primary outline-none"></textarea>
-                            <button class="bg-sky-700 text-white px-6 py-2 rounded hover:bg-primary transition">Submit
-                                Review</button>
-                        </form>
-                    </div>
+                    @include('partials.reviews')
                 </div>
             </div>
         </div>

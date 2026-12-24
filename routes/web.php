@@ -17,6 +17,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductVariantController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
@@ -87,6 +88,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders', [CheckoutController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [CheckoutController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/pay', [CheckoutController::class, 'pay'])->name('orders.pay');
+    Route::post('/products/{product:id}/reviews', [ReviewController::class, 'store'])
+        ->middleware('throttle:10,1')->name('reviews.store');
 });
 
 Route::post('/midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');
@@ -151,7 +154,9 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::get('/admin/contact-messages', [ContactController::class, 'messages'])->name('admin.contact-messages.index');
     Route::get('/admin/contact-messages/{message}', [ContactController::class, 'show'])->name('admin.contact-messages.show');
 
-    Route::get('/admin/reviews', [AdminController::class, 'review'])->name('admin.reviews');
+    Route::get('/admin/reviews', [ReviewController::class, 'index'])->name('admin.reviews');
+    Route::put('/admin/reviews/{review}', [ReviewController::class, 'toggle'])->name('admin.reviews.toggle');
+
     Route::get('/admin/setting', [AdminSettingsController::class, 'index'])->name('admin.settings');
     Route::put('/admin/setting/profile', [AdminSettingsController::class, 'updateProfile'])->name('admin.settings.profile');
     Route::get('/admin/setting/avatar', [AdminSettingsController::class, 'avatar'])->name('admin.settings.avatar');

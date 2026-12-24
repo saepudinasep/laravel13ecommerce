@@ -39,6 +39,19 @@ class Product extends Model
         return $this->belongsTo(Brand::class, 'brand_id');
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /** Hanya pembeli yang pesanannya sudah diterima. */
+    public function canBeReviewedBy(User $user): bool
+    {
+        return OrderItem::where('product_id', $this->id)
+            ->whereHas('order', fn($query) => $query->where('user_id', $user->id)->where('status', 'delivered'))
+            ->exists();
+    }
+
     public function variants()
     {
         return $this->hasMany(ProductVariant::class);
