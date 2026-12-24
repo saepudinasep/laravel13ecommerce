@@ -27,14 +27,14 @@ class OrderController extends Controller
                 $search = $filters['search'];
                 $query->where(function ($query) use ($search) {
                     $query->where('reference', 'like', "%{$search}%")
-                        ->orWhereHas('user', fn ($query) => $query->where('name', 'like', "%{$search}%"));
+                        ->orWhereHas('user', fn($query) => $query->where('name', 'like', "%{$search}%"));
                     if (preg_match('/^(?:#?ORD-)?([0-9]+)$/i', $search, $matches)) {
                         $query->orWhere('id', (int) $matches[1]);
                     }
                 });
             })
-            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
-            ->when($filters['date'] ?? null, fn ($query, $date) => $query->whereDate('created_at', $date))
+            ->when($filters['status'] ?? null, fn($query, $status) => $query->where('status', $status))
+            ->when($filters['date'] ?? null, fn($query, $date) => $query->whereDate('created_at', $date))
             ->latest('id')->paginate(12)->withQueryString();
 
         return view('admin.order', compact('orders'));
@@ -73,6 +73,7 @@ class OrderController extends Controller
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(['processing', 'shipped', 'delivered', 'cancelled'])],
+            'tracking_number' => ['nullable', 'required_if:status,shipped', 'string', 'max:50', 'regex:/^[A-Za-z0-9-]+$/'],
         ]);
         DB::transaction(function () use ($order, $data, $orders) {
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
@@ -83,12 +84,18 @@ class OrderController extends Controller
                 return;
             }
             $allowed = ['pending' => 'processing', 'processing' => 'shipped', 'shipped' => 'delivered'];
-            if ($order->payment_status !== 'paid' || ($allowed[$order->status] ?? null) !== $next) {
+            if ($order->payment_status !== 'paid' || (($allowed[$order->status] ?? null) !== $next && ! ($order->status === 'shipped' && $next === 'shipped'))) {
                 throw ValidationException::withMessages([
                     'status' => 'This status change is not allowed. Orders with a payment token can only be cancelled after Midtrans confirms cancellation or expiry.',
                 ]);
             }
             $order->status = $next;
+            if ($next === 'shipped') {
+                $order->tracking_number = $data['tracking_number'];
+                $order->shipped_at ??= now();
+            } elseif ($next === 'delivered') {
+                $order->delivered_at = now();
+            }
             $order->save();
         }, attempts: 3);
 

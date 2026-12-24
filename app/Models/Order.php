@@ -17,6 +17,8 @@ class Order extends Model
             'tax' => 'decimal:2',
             'total' => 'integer',
             'payment_request_started_at' => 'datetime',
+            'shipped_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 

@@ -45,6 +45,27 @@
                         server.</p>
                 @endif
 
+                @if ($order->status !== 'cancelled' && $order->payment_status === 'paid')
+                    @php
+                        $level = array_search($order->status, ['pending', 'processing', 'shipped', 'delivered']);
+                    @endphp
+                    <div class="bg-white p-6 rounded border mb-8">
+                        <ol class="grid grid-cols-4 gap-2 text-sm">
+                            @foreach (['Dibayar', 'Diproses', 'Dikirim', 'Diterima'] as $i => $label)
+                                <li
+                                    class="border-t-4 pt-2 {{ $i <= $level ? 'border-primary text-primary font-bold' : 'border-gray-200 text-gray-400' }}">
+                                    {{ $label }}
+                                </li>
+                            @endforeach
+                        </ol>
+                        @if ($order->tracking_number)
+                            <p class="mt-4">No. resi {{ $order->shipping_service }}:
+                                <strong class="select-all">{{ $order->tracking_number }}</strong>
+                            </p>
+                        @endif
+                    </div>
+                @endif
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left mb-10">
                     <div class="bg-white p-6 rounded border">
                         <h4 class="font-bold border-b pb-2 mb-4">Order Details</h4>
