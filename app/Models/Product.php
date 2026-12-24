@@ -6,6 +6,24 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
+    protected static function booted(): void
+    {
+        static::created(fn(Product $product) => InventoryMovement::record(
+            $product,
+            null,
+            (int) $product->quantity,
+            (int) $product->quantity,
+            'initial'
+        ));
+
+        static::updated(function (Product $product) {
+            if ($product->wasChanged('quantity')) {
+                $change = (int) $product->quantity - (int) $product->getOriginal('quantity');
+                InventoryMovement::record($product, null, $change, (int) $product->quantity, 'manual');
+            }
+        });
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class, 'category_id');

@@ -19,6 +19,7 @@ use App\Http\Controllers\ProductVariantController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
+use App\Models\InventoryMovement;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -132,6 +133,9 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::put('/admin/customers/{id}', [CustomerController::class, 'update'])->name('admin.customers.update');
     Route::delete('/admin/customers/{id}', [CustomerController::class, 'destroy'])->name('admin.customers.destroy');
 
+    Route::get('/admin/stock-movements', fn() => view('admin.stock-movements', [
+        'movements' => InventoryMovement::with(['product', 'user'])->latest('id')->paginate(25),
+    ]))->name('admin.stock.movements');
     Route::get('/admin/orders', [OrderController::class, 'index'])->name('admin.orders');
     Route::get('/admin/orders/create', [OrderController::class, 'create'])->name('admin.orders.create');
     Route::post('/admin/orders', [OrderController::class, 'store'])->name('admin.orders.store');

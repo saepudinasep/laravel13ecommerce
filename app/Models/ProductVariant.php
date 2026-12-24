@@ -32,6 +32,27 @@ class ProductVariant extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Stok varian default sudah dicatat lewat model Product
+        static::created(function (ProductVariant $variant) {
+            if (! $variant->is_default) {
+                InventoryMovement::record($variant->product, $variant, $variant->quantity, $variant->quantity, 'initial');
+            }
+        });
+
+        static::updated(function (ProductVariant $variant) {
+            if (! $variant->is_default && $variant->wasChanged('quantity')) {
+                $change = $variant->quantity - (int) $variant->getOriginal('quantity');
+                InventoryMovement::record($variant->product, $variant, $change, $variant->quantity, 'manual');
+            }
+        });
+
+        static::deleting(function (ProductVariant $variant) {
+            InventoryMovement::record($variant->product, $variant, -$variant->quantity, 0, 'removed');
+        });
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

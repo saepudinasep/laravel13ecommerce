@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -72,9 +73,8 @@ class OrderService
                     throw ValidationException::withMessages(['items' => 'The order total is outside the supported range.']);
                 }
                 $subtotalCents += $cents * $quantity;
-                $snapshots[] = [$product, $variant, $quantity, $price];
-
-                $this->adjustStock($product, $variant, -$quantity);
+                $stockAfter = $this->adjustStock($product, $variant, -$quantity);
+                $snapshots[] = [$product, $variant, $quantity, $price, $stockAfter];
             }
 
             if ($quote !== null) {
@@ -107,7 +107,7 @@ class OrderService
             $order->shipping_destination = $quote['location']['label'] ?? null;
             $order->save();
 
-            foreach ($snapshots as [$product, $variant, $quantity, $price]) {
+            foreach ($snapshots as [$product, $variant, $quantity, $price, $stockAfter]) {
                 $item = new OrderItem;
                 $item->product_id = $product->id;
                 $item->variant_id = $variant?->id;
@@ -116,6 +116,7 @@ class OrderService
                 $item->unit_price = $price;
                 $item->quantity = $quantity;
                 $order->items()->save($item);
+                InventoryMovement::record($product, $variant, -$quantity, $stockAfter, 'order', $order);
             }
 
             return $order;
@@ -143,20 +144,21 @@ class OrderService
             if (! $item->variant_id && $item->variant_name) {
                 continue;
             }
-            $this->adjustStock($product, $variant, $item->quantity);
+            $stockAfter = $this->adjustStock($product, $variant, $item->quantity);
+            InventoryMovement::record($product, $variant, $item->quantity, $stockAfter, 'cancel', $order);
         }
         $order->status = 'cancelled';
         $order->save();
     }
 
-    private function adjustStock(Product $product, ?ProductVariant $variant, int $change): void
+    private function adjustStock(Product $product, ?ProductVariant $variant, int $change): int
     {
         if ($variant && ! $variant->is_default) {
             $variant->quantity += $change;
-            $variant->save();
+            $variant->saveQuietly(); // dicatat manual oleh pemanggil
         } else {
             $product->quantity += $change;
-            $variant?->update(['quantity' => $product->quantity]);
+            $variant?->forceFill(['quantity' => $product->quantity])->saveQuietly();
         }
 
         $remaining = $product->quantity + $product->variants()
@@ -166,6 +168,8 @@ class OrderService
         } elseif ($change > 0 && $product->stock_status === 'outofstock') {
             $product->stock_status = 'instock';
         }
-        $product->save();
+        $product->saveQuietly();
+
+        return $variant && ! $variant->is_default ? $variant->quantity : (int) $product->quantity;
     }
 }

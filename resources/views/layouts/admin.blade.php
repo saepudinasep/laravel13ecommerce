@@ -95,6 +95,11 @@
                         <i class="fa-solid fa-cart-shopping w-5 text-center"></i>
                         <span>Orders</span>
                     </a>
+                    <a href="{{ route('admin.stock.movements') }}"
+                        class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
+                        <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+                        <span>Stock History</span>
+                    </a>
                     <a href="{{ route('admin.customers') }}"
                         class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                         <i class="fa-solid fa-users w-5 text-center"></i>
