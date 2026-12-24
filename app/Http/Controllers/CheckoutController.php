@@ -124,6 +124,9 @@ class CheckoutController extends Controller
                 if ($order->status !== 'pending' || $order->payment_status !== 'unpaid') {
                     abort(409, 'This order cannot be paid.');
                 }
+                if ($order->created_at->lte(now()->subHours(config('shop.payment_expiry_hours')))) {
+                    abort(409, 'The payment deadline for this order has passed.');
+                }
                 if ($order->snap_token) {
                     return false;
                 }

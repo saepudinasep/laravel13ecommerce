@@ -38,6 +38,12 @@ class MidtransService
                     'gross_amount' => (int) $order->total,
                 ],
                 'credit_card' => ['secure' => true],
+                // Samakan kedaluwarsa Midtrans dengan auto-cancel
+                'expiry' => [
+                    'start_time' => $order->created_at->format('Y-m-d H:i:s O'),
+                    'unit' => 'hours',
+                    'duration' => config('shop.payment_expiry_hours'),
+                ],
             ])->throw();
 
         $token = $response->json('token');
@@ -50,7 +56,7 @@ class MidtransService
 
     public function verifySignature(array $notification): bool
     {
-        $signature = hash('sha512', $notification['order_id'].$notification['status_code'].$notification['gross_amount'].$this->serverKey());
+        $signature = hash('sha512', $notification['order_id'] . $notification['status_code'] . $notification['gross_amount'] . $this->serverKey());
 
         return hash_equals($signature, $notification['signature_key']);
     }
@@ -58,7 +64,7 @@ class MidtransService
     public function status(string $reference): array
     {
         $response = Http::acceptJson()->withBasicAuth($this->serverKey(), '')->timeout(15)
-            ->get('https://api.sandbox.midtrans.com/v2/'.rawurlencode($reference).'/status')->throw()->json();
+            ->get('https://api.sandbox.midtrans.com/v2/' . rawurlencode($reference) . '/status')->throw()->json();
         if (! is_array($response)) {
             throw new UnexpectedValueException('Midtrans returned an invalid transaction status.');
         }
