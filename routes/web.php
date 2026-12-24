@@ -18,6 +18,7 @@ use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductVariantController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
@@ -156,6 +157,9 @@ Route::middleware([AuthAdmin::class])->group(function () {
 
     Route::get('/admin/reviews', [ReviewController::class, 'index'])->name('admin.reviews');
     Route::put('/admin/reviews/{review}', [ReviewController::class, 'toggle'])->name('admin.reviews.toggle');
+
+    Route::get('/admin/reports', [SalesReportController::class, 'index'])->name('admin.reports');
+    Route::get('/admin/reports/export', [SalesReportController::class, 'export'])->name('admin.reports.export');
 
     Route::get('/admin/setting', [AdminSettingsController::class, 'index'])->name('admin.settings');
     Route::put('/admin/setting/profile', [AdminSettingsController::class, 'updateProfile'])->name('admin.settings.profile');

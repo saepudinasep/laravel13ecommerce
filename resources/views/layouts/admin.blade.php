@@ -121,6 +121,12 @@
                         <span>Reviews</span>
                     </a>
 
+                    <a href="{{ route('admin.reports') }}"
+                        class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
+                        <i class="fa-solid fa-chart-column w-5 text-center"></i>
+                        <span>Sales Report</span>
+                    </a>
+
                     <p class="px-4 text-xs font-semibold text-gray-300 uppercase mt-4 mb-2">Settings</p>
 
                     <a href="{{ route('admin.settings') }}"
