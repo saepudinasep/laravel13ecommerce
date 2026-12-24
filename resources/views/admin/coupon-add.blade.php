@@ -63,6 +63,27 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Total Usage Limit</label>
+                        <input type="number" name="usage_limit" min="1" value="{{ old('usage_limit') }}"
+                            placeholder="Unlimited"
+                            class="w-full border px-4 py-2 rounded-lg outline-none focus:ring-1 focus:ring-primary">
+                        @error('usage_limit')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Limit per Customer</label>
+                        <input type="number" name="usage_per_user" min="1" value="{{ old('usage_per_user') }}"
+                            placeholder="Unlimited"
+                            class="w-full border px-4 py-2 rounded-lg outline-none focus:ring-1 focus:ring-primary">
+                        @error('usage_per_user')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Expiry Date *</label>
                         <input type="date" id="expiry_date" name="expiry_date" value="{{ old('expiry_date') }}"
                             required
