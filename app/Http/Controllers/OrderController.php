@@ -44,12 +44,43 @@ class OrderController extends Controller
     {
         return view('admin.order-create', [
             'customers' => User::where('utype', 'USR')->where('status', 'active')->orderBy('name')->get(),
-            'products' => Product::where('status', true)->where('stock_status', 'instock')->where('quantity', '>', 0)->orderBy('name')->get(),
+            'choices' => $this->productChoices(),
         ]);
+    }
+
+    /** Daftar pilihan "idProduk:idVarian" beserta labelnya untuk order manual. */
+    private function productChoices(): array
+    {
+        $choices = [];
+        $products = Product::where('status', true)->where('stock_status', 'instock')->orderBy('name')->get();
+
+        foreach ($products as $product) {
+            $variants = $product->sellableVariants();
+
+            foreach ($variants->isEmpty() ? [null] : $variants as $variant) {
+                $stock = $variant && ! $variant->is_default ? $variant->quantity : $product->quantity;
+                if ($stock > 0) {
+                    $label = $variant ? "{$product->name} ({$variant->name})" : $product->name;
+                    $choices[$product->id . ':' . ($variant?->id ?? 0)] = "{$label} - {$stock} in stock";
+                }
+            }
+        }
+
+        return $choices;
     }
 
     public function store(Request $request, OrderService $orders): RedirectResponse
     {
+        $request->merge(['items' => collect($request->input('items', []))->map(function ($item) {
+            if (is_string($item['choice'] ?? null)) {
+                [$productId, $variantId] = array_pad(explode(':', $item['choice'], 2), 2, 0);
+                $item['product_id'] = $productId;
+                $item['variant_id'] = (int) $variantId ?: null;
+            }
+
+            return $item;
+        })->all()]);
+
         $data = $request->validate([
             'user_id' => ['required', 'integer', 'exists:users,id'],
             'shipping_name' => ['required', 'string', 'max:255'],
@@ -57,6 +88,7 @@ class OrderController extends Controller
             'shipping_address' => ['required', 'string', 'max:2000'],
             'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.product_id' => ['required', 'integer', 'min:1'],
+            'items.*.variant_id' => ['nullable', 'integer', 'min:1'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
         ]);
         $order = $orders->create(User::findOrFail($data['user_id']), $data['items'], $data);

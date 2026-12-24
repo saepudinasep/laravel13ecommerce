@@ -29,7 +29,7 @@ class ProductController extends Controller
             'sort_order' => 'nullable|in:asc,desc',
         ]);
 
-        $query = Product::with(['category', 'brand']);
+        $query = Product::with(['category', 'brand', 'variants']);
 
         // Search by product name or SKU
         if ($request->filled('search')) {
