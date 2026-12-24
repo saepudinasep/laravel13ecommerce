@@ -163,7 +163,9 @@
                             <img src="{{ route('admin.settings.avatar') }}" alt="Admin"
                                 class="w-10 h-10 rounded-full border border-gray-200 object-cover">
                         @else
-                            <span class="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center bg-gray-100 text-gray-500"><i class="fa-solid fa-user"></i></span>
+                            <span
+                                class="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center bg-gray-100 text-gray-500"><i
+                                    class="fa-solid fa-user"></i></span>
                         @endif
                     </div>
                 </div>
@@ -260,6 +262,38 @@
                 }
             });
         });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+    <script>
+        document.addEventListener('submit', function(event) {
+            const form = event.target;
+            if (!form.matches('.js-confirm')) return;
+
+            event.preventDefault();
+            Swal.fire({
+                title: form.dataset.title || 'Are you sure?',
+                text: form.dataset.text || 'This action cannot be undone.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete',
+                confirmButtonColor: '#ef4444',
+            }).then(result => result.isConfirmed && form.submit());
+        });
+
+        @foreach (['success', 'error'] as $type)
+            @if (session($type))
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: '{{ $type }}',
+                    title: @json(session($type)),
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                });
+            @endif
+        @endforeach
     </script>
 </body>
 

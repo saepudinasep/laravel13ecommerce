@@ -3,13 +3,13 @@
 namespace App\Console\Commands;
 
 use App\Models\Product;
-use Illuminate\Console\Attributes\Description;
-use Illuminate\Console\Attributes\Signature;
+// use Illuminate\Console\Attributes\Description;
+// use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
-#[Signature('app:backfill-variants')]
-#[Description('Command description')]
+// #[Signature('app:backfill-variants')]
+// #[Description('Command description')]
 class BackfillVariants extends Command
 {
     /**

@@ -46,4 +46,9 @@ class ProductVariant extends Model
     {
         return (float) $this->sale_price > 0 ? $this->sale_price : $this->regular_price;
     }
+
+    public function setSalePriceAttribute($value): void
+    {
+        $this->attributes['sale_price'] = (float) $value > 0 ? $value : null;
+    }
 }

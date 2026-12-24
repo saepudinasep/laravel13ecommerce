@@ -109,10 +109,14 @@
                                 </select>
                             </div>
                             <div>
-                                <label for="weight" class="block text-sm font-medium text-gray-700 mb-1">Weight (grams) *</label>
-                                <input type="number" id="weight" name="weight" min="1" max="1000000" required
-                                    value="{{ old('weight') }}" class="w-full border px-4 py-2 rounded-lg text-sm">
-                                @error('weight') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                                <label for="weight" class="block text-sm font-medium text-gray-700 mb-1">Weight
+                                    (grams) *</label>
+                                <input type="number" id="weight" name="weight" min="1" max="1000000"
+                                    required value="{{ old('weight') }}"
+                                    class="w-full border px-4 py-2 rounded-lg text-sm">
+                                @error('weight')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
@@ -178,6 +182,7 @@
                                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
+                            @include('admin.partials.categories')
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Brand</label>
                                 <select id="brand_id" name="brand_id"

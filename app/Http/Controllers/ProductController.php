@@ -6,12 +6,14 @@ use App\Exports\ProductExport;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Brand;
+use App\Services\ProductSync;
 use Carbon\Carbon;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
@@ -90,13 +92,15 @@ class ProductController extends Controller
             'information' => 'nullable|string',
             'regular_price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0|lt:regular_price',
-            'SKU' => 'required|string|max:100|unique:products,SKU',
+            'SKU' => 'required|string|max:100|unique:products,SKU|unique:product_variants,sku',
             'stock_status' => 'required|in:instock,outofstock',
             'quantity' => 'required|integer|min:0',
             'weight' => 'required|integer|min:1|max:1000000',
             'featured' => 'boolean',
             'status' => 'boolean',
             'category_id' => 'nullable|exists:categories,id',
+            'categories' => 'nullable|array',
+            'categories.*' => 'integer|exists:categories,id',
             'brand_id' => 'nullable|exists:brands,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
@@ -153,6 +157,7 @@ class ProductController extends Controller
         }
         $product->images = $gallery_images;
         $product->save();
+        app(ProductSync::class)->sync($product, $request->input('categories', []));
 
         return redirect()->route('admin.products')->with('success', 'Product added successfully.');
     }
@@ -186,13 +191,21 @@ class ProductController extends Controller
             'information' => 'nullable|string',
             'regular_price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0|lt:regular_price',
-            'SKU' => 'required|string|max:100|unique:products,SKU,' . $product->id,
+            'SKU' => [
+                'required',
+                'string',
+                'max:100',
+                'unique:products,SKU,' . $product->id,
+                Rule::unique('product_variants', 'sku')->where(fn($q) => $q->where('product_id', '!=', $product->id))
+            ],
             'stock_status' => 'required|in:instock,outofstock',
             'quantity' => 'required|integer|min:0',
             'weight' => 'required|integer|min:1|max:1000000',
             'featured' => 'boolean',
             'status' => 'boolean',
             'category_id' => 'nullable|exists:categories,id',
+            'categories' => 'nullable|array',
+            'categories.*' => 'integer|exists:categories,id',
             'brand_id' => 'nullable|exists:brands,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
@@ -262,6 +275,7 @@ class ProductController extends Controller
 
         $product->images = !empty($gallery_arr) ? implode(',', $gallery_arr) : null;
         $product->save();
+        app(ProductSync::class)->sync($product, $request->input('categories', []));
 
         return redirect()->route('admin.products')->with('success', 'Product updated successfully.');
     }

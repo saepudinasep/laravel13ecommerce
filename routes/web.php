@@ -15,6 +15,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductVariantController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
@@ -90,6 +91,7 @@ Route::post('/midtrans/notification', MidtransNotificationController::class)->na
 
 Route::middleware([AuthAdmin::class])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+
     Route::get('/admin/brands', [AdminController::class, 'brands'])->name('admin.brands');
     Route::get('/admin/brand-add', [AdminController::class, 'brandAdd'])->name('admin.brand.add');
     Route::post('/admin/brand-store', [AdminController::class, 'brandStore'])->name('admin.brand.store');
@@ -111,6 +113,9 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::put('/admin/product-update/{id}', [ProductController::class, 'productUpdate'])->name('admin.product.update');
     Route::delete('/admin/product-delete/{id}', [ProductController::class, 'productDelete'])->name('admin.product.delete');
     Route::delete('/admin/product-bulk-delete', [ProductController::class, 'productBulkDelete'])->name('admin.product.bulk.delete');
+    Route::post('/admin/products/{product:id}/variants', [ProductVariantController::class, 'store'])->name('admin.variant.store');
+    Route::put('/admin/products/{product:id}/variants/{variant}', [ProductVariantController::class, 'update'])->withoutScopedBindings()->name('admin.variant.update');
+    Route::delete('/admin/products/{product:id}/variants/{variant}', [ProductVariantController::class, 'destroy'])->withoutScopedBindings()->name('admin.variant.destroy');
     Route::get('/admin/products-export', [ProductController::class, 'productExport'])->name('admin.products.export');
 
     Route::get('/admin/coupons', [CouponController::class, 'coupons'])->name('admin.coupons');
@@ -132,8 +137,10 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::post('/admin/orders', [OrderController::class, 'store'])->name('admin.orders.store');
     Route::get('/admin/orders/{order}', [OrderController::class, 'show'])->name('admin.orders.show');
     Route::put('/admin/orders/{order}', [OrderController::class, 'update'])->name('admin.orders.update');
+
     Route::get('/admin/contact-messages', [ContactController::class, 'messages'])->name('admin.contact-messages.index');
     Route::get('/admin/contact-messages/{message}', [ContactController::class, 'show'])->name('admin.contact-messages.show');
+
     Route::get('/admin/reviews', [AdminController::class, 'review'])->name('admin.reviews');
     Route::get('/admin/setting', [AdminSettingsController::class, 'index'])->name('admin.settings');
     Route::put('/admin/setting/profile', [AdminSettingsController::class, 'updateProfile'])->name('admin.settings.profile');
