@@ -75,9 +75,9 @@ class OrderTest extends TestCase
         $this->assertSame(2, (int) $order->items->first()->quantity);
         $this->get(route('orders.show', $order))->assertOk()
             ->assertSee('22.000')->assertSee('House 10')->assertSee('Main Road')
-            ->assertSee('City, Province 12345')->assertSee('Unpaid')->assertSee('Prepare payment');
+            ->assertSee('City, Province 12345')->assertSee('Unpaid')->assertSeeSquished('Prepare payment');
         $this->get(route('orders.index'))->assertRedirect(route('users.index', ['tab' => 'orders']));
-        $this->get(route('users.index', ['tab' => 'orders']))->assertOk()->assertSee('#ORD-'.$order->id);
+        $this->get(route('users.index', ['tab' => 'orders']))->assertOk()->assertSee('#ORD-' . $order->id);
     }
 
     public function test_my_account_orders_are_private_paginated_and_open_in_orders_tab(): void
@@ -94,14 +94,14 @@ class OrderTest extends TestCase
         $this->actingAs($customer);
         $this->get(route('users.index', ['tab' => 'orders']))->assertOk()
             ->assertSee('id="orders" class="account-tab-content"', false)
-            ->assertSee('#ORD-'.$orders->last()->id)
-            ->assertDontSee('#ORD-'.$orders->first()->id.'</td>', false)
-            ->assertDontSee('#ORD-'.$otherOrder->id.'</td>', false)
+            ->assertSee('#ORD-' . $orders->last()->id)
+            ->assertDontSee('#ORD-' . $orders->first()->id . '</td>', false)
+            ->assertDontSee('#ORD-' . $otherOrder->id . '</td>', false)
             ->assertSee('tab=orders&amp;page=2', false);
         $this->get(route('users.index', ['tab' => 'orders', 'page' => 2]))->assertOk()
             ->assertSee('id="orders" class="account-tab-content"', false)
-            ->assertSee('#ORD-'.$orders->first()->id)
-            ->assertDontSee('#ORD-'.$otherOrder->id.'</td>', false);
+            ->assertSee('#ORD-' . $orders->first()->id)
+            ->assertDontSee('#ORD-' . $otherOrder->id . '</td>', false);
         $this->get(route('orders.index', ['page' => 2]))
             ->assertRedirect(route('users.index', ['page' => 2, 'tab' => 'orders']));
         $this->get(route('users.index', ['tab' => 'address']))->assertOk()
@@ -158,8 +158,11 @@ class OrderTest extends TestCase
         $product = $this->product();
         $this->actingAs($admin)->get(route('admin.orders.create'))->assertOk();
         $this->post(route('admin.orders.store'), [
-            'user_id' => $customer->id, 'shipping_name' => 'Recipient', 'shipping_phone' => '1234567890',
-            'shipping_address' => 'Address', 'items' => [['product_id' => $product->id, 'quantity' => 3]],
+            'user_id' => $customer->id,
+            'shipping_name' => 'Recipient',
+            'shipping_phone' => '1234567890',
+            'shipping_address' => 'Address',
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
         ])->assertRedirect();
         $order = Order::firstOrFail();
         $this->assertSame('outofstock', $product->fresh()->stock_status);
@@ -183,17 +186,20 @@ class OrderTest extends TestCase
         Http::fake([
             'app.sandbox.midtrans.com/*' => Http::response(['token' => 'test-token']),
             'api.sandbox.midtrans.com/*' => Http::response([
-                'order_id' => $order->reference, 'gross_amount' => '22000.00', 'transaction_status' => 'settlement',
-                'status_code' => '200', 'currency' => 'IDR',
+                'order_id' => $order->reference,
+                'gross_amount' => '22000.00',
+                'transaction_status' => 'settlement',
+                'status_code' => '200',
+                'currency' => 'IDR',
             ]),
         ]);
         $this->actingAs($customer)->post(route('orders.pay', $order))->assertRedirect(route('orders.show', $order));
         $this->assertSame('test-token', $order->fresh()->snap_token);
-        $this->get(route('orders.show', $order))->assertOk()->assertSee('Pay with Midtrans Sandbox')->assertSee('test-token');
+        $this->get(route('orders.show', $order))->assertOk()->assertSeeSquished('Pay with Midtrans Sandbox')->assertSee('test-token');
         $this->actingAs($this->customer('1234567891', 'ADM'))->put(route('admin.orders.update', $order), ['status' => 'cancelled'])
             ->assertSessionHasErrors('status');
         $payload = ['order_id' => $order->reference, 'gross_amount' => '22000.00', 'status_code' => '200'];
-        $payload['signature_key'] = hash('sha512', $payload['order_id'].$payload['status_code'].$payload['gross_amount'].'test-key');
+        $payload['signature_key'] = hash('sha512', $payload['order_id'] . $payload['status_code'] . $payload['gross_amount'] . 'test-key');
         $this->postJson(route('midtrans.notification'), array_merge($payload, ['signature_key' => str_repeat('0', 128)]))->assertForbidden();
         $this->postJson(route('midtrans.notification'), $payload)->assertOk();
         $this->postJson(route('midtrans.notification'), $payload)->assertOk();
@@ -213,10 +219,14 @@ class OrderTest extends TestCase
         $this->actingAs($other)->get(route('orders.show', $order))->assertNotFound();
         $this->get(route('admin.orders'))->assertRedirect(route('login'));
         Http::fake(['api.sandbox.midtrans.com/*' => Http::response([
-            'order_id' => $order->reference, 'gross_amount' => '22000.00', 'transaction_status' => 'expire', 'currency' => 'IDR', 'status_code' => '200',
+            'order_id' => $order->reference,
+            'gross_amount' => '22000.00',
+            'transaction_status' => 'expire',
+            'currency' => 'IDR',
+            'status_code' => '200',
         ])]);
         $payload = ['order_id' => $order->reference, 'gross_amount' => '22000.00', 'status_code' => '200'];
-        $payload['signature_key'] = hash('sha512', $payload['order_id'].$payload['status_code'].$payload['gross_amount'].'test-key');
+        $payload['signature_key'] = hash('sha512', $payload['order_id'] . $payload['status_code'] . $payload['gross_amount'] . 'test-key');
         $this->postJson(route('midtrans.notification'), $payload)->assertOk();
         $this->postJson(route('midtrans.notification'), $payload)->assertOk();
         $this->assertSame('cancelled', $order->fresh()->status);
@@ -248,11 +258,14 @@ class OrderTest extends TestCase
         config(['services.midtrans.server_key' => 'test-key']);
         $order = $this->createOrder($this->customer(), $this->product());
         Http::fake(['api.sandbox.midtrans.com/*' => Http::response([
-            'order_id' => $order->reference, 'gross_amount' => '100.00', 'transaction_status' => 'settlement',
-            'status_code' => '200', 'currency' => 'IDR',
+            'order_id' => $order->reference,
+            'gross_amount' => '100.00',
+            'transaction_status' => 'settlement',
+            'status_code' => '200',
+            'currency' => 'IDR',
         ])]);
         $payload = ['order_id' => $order->reference, 'gross_amount' => '100.00', 'status_code' => '200'];
-        $payload['signature_key'] = hash('sha512', $payload['order_id'].$payload['status_code'].$payload['gross_amount'].'test-key');
+        $payload['signature_key'] = hash('sha512', $payload['order_id'] . $payload['status_code'] . $payload['gross_amount'] . 'test-key');
         $this->postJson(route('midtrans.notification'), $payload)->assertUnprocessable();
         $this->assertSame('unpaid', $order->fresh()->payment_status);
     }

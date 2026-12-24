@@ -99,7 +99,7 @@ class AdminDashboardTest extends TestCase
         $this->addItem($newest, 'Another product');
 
         $response = $this->actingAs($admin)->get(route('admin.index'))->assertOk()
-            ->assertViewHas('totalSales', fn ($value) => (int) $value === 90000)
+            ->assertViewHas('totalSales', fn($value) => (int) $value === 90000)
             ->assertViewHas('totalOrders', 6)
             ->assertViewHas('totalCustomers', 3)
             ->assertViewHas('totalProducts', 2)
@@ -107,8 +107,8 @@ class AdminDashboardTest extends TestCase
             ->assertViewHas('salesTrend', 100.0)
             ->assertViewHas('ordersTrend', 0.0)
             ->assertViewHas('customersTrend', -50.0)
-            ->assertSee('Rp 90.000')->assertSee('+100.0% vs last month')->assertSee('-50.0% vs last month')
-            ->assertSee('1 New this month')->assertSee('Saved product')->assertSee('+1 more')
+            ->assertSee('Rp 90.000')->assertSeeSquished('+100.0% vs last month')->assertSeeSquished('-50.0% vs last month')
+            ->assertSeeSquished('1 New this month')->assertSee('Saved product')->assertSee('+1 more')
             ->assertSee('Delivered')->assertSee('Processing')
             ->assertSee(route('admin.orders.show', $newest))->assertSee(route('admin.orders'))
             ->assertDontSee(route('admin.orders.show', $oldest));
@@ -124,9 +124,9 @@ class AdminDashboardTest extends TestCase
         $this->order($customer, '2026-12-01 00:00:00', 'paid', 10000);
 
         $this->actingAs($admin)->get(route('admin.index'))->assertOk()
-            ->assertViewHas('salesTrend', fn ($value) => $value === null)
-            ->assertViewHas('ordersTrend', fn ($value) => $value === null)
-            ->assertViewHas('customersTrend', fn ($value) => $value === null)
+            ->assertViewHas('salesTrend', fn($value) => $value === null)
+            ->assertViewHas('ordersTrend', fn($value) => $value === null)
+            ->assertViewHas('customersTrend', fn($value) => $value === null)
             ->assertSee('No previous month data')
             ->assertDontSee('% vs last month')
             ->assertDontSee('href="dashboard.php"', false);

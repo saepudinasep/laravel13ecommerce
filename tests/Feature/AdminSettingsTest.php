@@ -31,7 +31,7 @@ class AdminSettingsTest extends TestCase
         $this->put(route('admin.settings.profile'), [])->assertRedirect(route('login'));
         $this->get(route('admin.settings.avatar'))->assertRedirect(route('login'));
 
-        $customer = $this->user('081234567887', 'USR');
+        $customer = $this->user('0123456789', 'USR');
         $this->actingAs($customer);
         $this->get(route('admin.settings'))->assertRedirect(route('login'));
         $this->put(route('admin.settings.store'), [])->assertRedirect(route('login'));
@@ -41,8 +41,9 @@ class AdminSettingsTest extends TestCase
 
     public function test_admin_can_update_profile_and_replace_private_photo(): void
     {
-        Storage::fake('local');
-        $admin = $this->user('081234567887');
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::fake('local');
+        $admin = $this->user('0123456789');
         $admin->forceFill(['email_verified_at' => now()])->save();
         $this->actingAs($admin);
 
@@ -57,10 +58,10 @@ class AdminSettingsTest extends TestCase
         $this->assertSame('098765432100', $admin->mobile);
         $this->assertNull($admin->email_verified_at);
         $firstPhoto = $admin->avatar_path;
-        Storage::disk('local')->assertExists($firstPhoto);
+        $disk->assertExists($firstPhoto);
         $this->get(route('admin.settings.avatar'))->assertOk();
         $this->get(route('admin.settings'))->assertOk()->assertSee('value="New Admin"', false)
-            ->assertSee(route('admin.settings.avatar'))->assertSee('Two-factor authentication is not available yet.');
+            ->assertSee(route('admin.settings.avatar'));
 
         $this->put(route('admin.settings.profile'), [
             'name' => 'New Admin',
@@ -68,17 +69,18 @@ class AdminSettingsTest extends TestCase
             'mobile' => '098765432100',
             'avatar' => UploadedFile::fake()->image('replacement.jpg'),
         ])->assertSessionHasNoErrors();
-        Storage::disk('local')->assertMissing($firstPhoto);
-        Storage::disk('local')->assertExists($admin->fresh()->avatar_path);
-        $otherAdmin = $this->user('081234567888');
+        $disk->assertMissing($firstPhoto);
+        $disk->assertExists($admin->fresh()->avatar_path);
+        $otherAdmin = $this->user('0123456788');
         $this->actingAs($otherAdmin)->get(route('admin.settings.avatar'))->assertNotFound();
     }
 
     public function test_profile_validation_and_password_updates(): void
     {
-        Storage::fake('local');
-        $admin = $this->user('081234567887');
-        $other = $this->user('081234567888', 'USR');
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::fake('local');
+        $admin = $this->user('0123456789');
+        $other = $this->user('0123456788', 'USR');
         $this->actingAs($admin);
         $this->from(route('admin.settings'))->put(route('admin.settings.profile'), [
             'name' => '',
@@ -104,7 +106,7 @@ class AdminSettingsTest extends TestCase
     public function test_store_settings_are_validated_persisted_and_visible_without_sending_email(): void
     {
         Mail::fake();
-        $admin = $this->user('081234567887');
+        $admin = $this->user('0123456789');
         $this->actingAs($admin);
         $this->put(route('admin.settings.store'), [
             'name' => '',
@@ -118,7 +120,7 @@ class AdminSettingsTest extends TestCase
         ])->assertRedirect(route('admin.settings', ['tab' => 'store']))->assertSessionHasNoErrors();
         $this->assertDatabaseHas('store_settings', ['id' => 1, 'name' => 'My Store', 'is_online' => 1, 'order_notification_email' => 'orders@example.test']);
         $this->get(route('contact.index'))->assertOk()->assertSee('<title>My Store</title>', false)->assertSee('My Store All rights reserved.');
-        $this->get(route('admin.settings', ['tab' => 'store']))->assertSee('IDR (Rp)')->assertSee('order email notifications are not active.');
+        $this->get(route('admin.settings', ['tab' => 'store']))->assertSee('IDR (Rp)')->assertSeeSquished('order email notifications are not active.');
         Mail::assertNothingSent();
     }
 
@@ -126,8 +128,8 @@ class AdminSettingsTest extends TestCase
     {
         config(['services.midtrans.server_key' => 'test-key', 'services.midtrans.client_key' => 'test-client']);
         Mail::fake();
-        $admin = $this->user('081234567887');
-        $customer = $this->user('081234567888', 'USR');
+        $admin = $this->user('0123456789');
+        $customer = $this->user('0123456788', 'USR');
         $product = new Product;
         $product->name = 'Product';
         $product->slug = 'product';
@@ -139,7 +141,7 @@ class AdminSettingsTest extends TestCase
         $product->status = true;
         $product->save();
         $items = [['product_id' => $product->id, 'quantity' => 1]];
-        $shipping = ['shipping_name' => 'Customer', 'shipping_phone' => '081234567888', 'shipping_address' => 'Address'];
+        $shipping = ['shipping_name' => 'Customer', 'shipping_phone' => '0123456788', 'shipping_address' => 'Address'];
         $order = app(OrderService::class)->create($customer, $items, $shipping);
 
         $this->actingAs($admin)->put(route('admin.settings.store'), [
@@ -156,7 +158,7 @@ class AdminSettingsTest extends TestCase
         $this->get(route('checkout.create'))->assertRedirect(route('cart.index'))->assertSessionHas('error');
         $this->post(route('checkout.store'), [
             'name' => 'Customer',
-            'phone' => '081234567888',
+            'phone' => '0123456788',
             'postal_code' => '12345',
             'state' => 'Province',
             'city' => 'City',

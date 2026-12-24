@@ -83,7 +83,7 @@
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
                                     <input type="text" name="mobile" value="{{ old('mobile', $user->mobile) }}"
-                                        required inputmode="numeric""
+                                        inputmode="numeric" pattern="[0-9]{11,13}"
                                         class="w-full border px-4 py-2 rounded-lg focus:ring-1 focus:ring-primary outline-none text-sm">
                                     <p class="text-xs text-gray-500 mt-1">Enter 11-13 digits. Profile photos: JPG, PNG
                                         or
@@ -188,15 +188,16 @@
                                     class="w-full border px-4 py-2 rounded-lg focus:ring-1 focus:ring-primary outline-none text-sm">
                                 <p class="text-xs text-gray-500 mt-1">Saved for future use; order email notifications
                                     are not active.</p>
+
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-8">
+                            <button
+                                class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition text-sm font-medium shadow-md">Update
+                                Store</button>
+                        </div>
                 </form>
             </div>
-        </div>
-        <div class="flex justify-end pt-8">
-            <button
-                class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition text-sm font-medium shadow-md">Update
-                Store</button>
-        </div>
-        </div>
         </div>
 
         </div>
