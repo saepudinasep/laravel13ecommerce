@@ -9,6 +9,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserAddressController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminSettingsController;
+use App\Http\Controllers\BannerController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CheckoutController;
@@ -141,6 +142,11 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::post('/admin/orders', [OrderController::class, 'store'])->name('admin.orders.store');
     Route::get('/admin/orders/{order}', [OrderController::class, 'show'])->name('admin.orders.show');
     Route::put('/admin/orders/{order}', [OrderController::class, 'update'])->name('admin.orders.update');
+
+    Route::get('/admin/banners', [BannerController::class, 'index'])->name('admin.banners');
+    Route::post('/admin/banners', [BannerController::class, 'store'])->name('admin.banners.store');
+    Route::put('/admin/banners/{banner}', [BannerController::class, 'toggle'])->name('admin.banners.toggle');
+    Route::delete('/admin/banners/{banner}', [BannerController::class, 'destroy'])->name('admin.banners.destroy');
 
     Route::get('/admin/contact-messages', [ContactController::class, 'messages'])->name('admin.contact-messages.index');
     Route::get('/admin/contact-messages/{message}', [ContactController::class, 'show'])->name('admin.contact-messages.show');

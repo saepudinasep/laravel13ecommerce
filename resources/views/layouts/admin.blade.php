@@ -105,6 +105,11 @@
                         <i class="fa-solid fa-users w-5 text-center"></i>
                         <span>Customers</span>
                     </a>
+                    <a href="{{ route('admin.banners') }}"
+                        class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
+                        <i class="fa-solid fa-image w-5 text-center"></i>
+                        <span>Banners</span>
+                    </a>
                     <a href="{{ route('admin.contact-messages.index') }}"
                         class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                         <i class="fa-regular fa-envelope w-5 text-center"></i>

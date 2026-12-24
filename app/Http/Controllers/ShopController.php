@@ -55,7 +55,7 @@ class ShopController extends Controller
 
         if ($request->filled('category')) {
             $categoryIds = $request->input('category', []);
-            $query->whereIn('category_id', $categoryIds);
+            $categoryIds = Category::whereIn('id', $categoryIds)->orWhereIn('parent_id', $categoryIds)->pluck('id');
         }
 
         // Filter By Price
