@@ -26,6 +26,14 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+    /** Varian yang bisa dipilih pembeli (aktif dan punya ukuran atau warna). */
+    public function sellableVariants()
+    {
+        return $this->variants()->where('is_active', true)->orderBy('id')->get()
+            ->filter(fn(ProductVariant $variant) => $variant->name !== '')
+            ->values();
+    }
+
     public function galleryImages()
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');

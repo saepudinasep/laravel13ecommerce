@@ -131,8 +131,8 @@
                             </div>
 
                             <!-- Minimum Price -->
-                            <input type="range" name="min_price" min="0" max="1000" step="10"
-                                value="{{ $minPrice }}" id="range-min"
+                            <input type="range" name="min_price" min="0" max="{{ $priceCeiling }}"
+                                step="1000" value="{{ $minPrice }}" id="range-min"
                                 class="absolute w-full h-1 bg-transparent appearance-none top-6 left-0 pointer-events-none z-20 custom-range-slider price-slider">
 
                             <!-- Maximum Price -->
@@ -503,8 +503,8 @@
                 }
 
                 // Update tampilan harga
-                minDisplay.textContent = min;
-                maxDisplay.textContent = max;
+                minDisplay.textContent = min.toLocaleString('id-ID');
+                maxDisplay.textContent = max.toLocaleString('id-ID');
 
                 // Update warna track
                 const left = (min / sliderMax) * 100;

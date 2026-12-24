@@ -58,8 +58,9 @@
                                 Rp {{ number_format($product->regular_price, 2, ',', '.') }}
                             </span>
                         @endif
-                        <span class="text-2xl text-primary font-bold">
-                            Rp {{ $product->sale_price ? number_format($product->sale_price, 2, ',', '.') : number_format($product->regular_price, 2, ',', '.') }}
+                        <span id="product-price" class="text-2xl text-primary font-bold">
+                            Rp
+                            {{ $product->sale_price ? number_format($product->sale_price, 2, ',', '.') : number_format($product->regular_price, 2, ',', '.') }}
                         </span>
                     </div>
 
@@ -74,32 +75,6 @@
                         <a href="#reviews" class="text-sm text-gray-500 hover:text-primary">( 1 Customer Review )</a>
                     </div>
 
-                    <div class="mb-6">
-                        <span class="font-bold block mb-2">Color:</span>
-                        <div class="flex space-x-3">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="color" class="hidden peer">
-                                <span
-                                    class="block w-6 h-6 rounded-full bg-blue-500 border-2 border-transparent peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-blue-500"></span>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="color" class="hidden peer">
-                                <span
-                                    class="block w-6 h-6 rounded-full bg-gray-400 border-2 border-transparent peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-gray-400"></span>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="color" class="hidden peer">
-                                <span
-                                    class="block w-6 h-6 rounded-full bg-indigo-900 border-2 border-transparent peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-indigo-900"></span>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="color" class="hidden peer">
-                                <span
-                                    class="block w-6 h-6 rounded-full bg-sky-800 border-2 border-transparent peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-gray-800"></span>
-                            </label>
-                        </div>
-                    </div>
-
                     <p class="text-gray-600 mb-8 leading-relaxed">
                         {{ $product->short_description }}
                     </p>
@@ -110,6 +85,40 @@
                         @csrf
 
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
+
+                        @foreach (['success' => 'text-green-700', 'error' => 'text-red-500'] as $type => $color)
+                            @if (session($type))
+                                <p class="w-full text-sm {{ $color }}">{{ session($type) }}</p>
+                            @endif
+                        @endforeach
+
+                        @php
+                            $choices = $product->sellableVariants();
+                        @endphp
+                        @if ($choices->isNotEmpty())
+                            <label class="block w-full">
+                                <span class="font-bold block mb-2">Size / Color</span>
+                                <select name="variant_id" required class="w-full border rounded px-3 py-2"
+                                    onchange="document.getElementById('product-price').textContent = this.selectedOptions[0].dataset.price || document.getElementById('product-price').textContent">
+                                    <option value="">Choose an option</option>
+                                    @foreach ($choices as $variant)
+                                        @php
+                                            $source = $variant->is_default ? $product : $variant;
+                                            $price =
+                                                $source->sale_price && $source->sale_price < $source->regular_price
+                                                    ? $source->sale_price
+                                                    : $source->regular_price;
+                                        @endphp
+                                        <option value="{{ $variant->id }}"
+                                            data-price="Rp {{ number_format($price, 2, ',', '.') }}"
+                                            @disabled($source->quantity < 1)>
+                                            {{ $variant->name }}
+                                            ({{ $source->quantity > 0 ? 'stock ' . $source->quantity : 'out of stock' }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </label>
+                        @endif
 
                         <div class="flex border rounded">
                             <div class="flex border rounded overflow-hidden">
@@ -150,9 +159,9 @@
                         <p><span class="font-bold text-gray-800 w-24 inline-block">SKU:</span> {{ $product->SKU }}</p>
                         <p><span class="font-bold text-gray-800 w-24 inline-block">Brand:</span>
                             {{ $product->brand->name }}</p>
-                        <p><span class="font-bold text-gray-800 w-24 inline-block">Categories:</span> <a
-                                href="#" class="hover:text-primary">{{ $product->category->name }}</a>, <a
-                                href="#" class="hover:text-primary">Home</a></p>
+                        <p><span class="font-bold text-gray-800 w-24 inline-block">Categories:</span> <a href="#"
+                                class="hover:text-primary">{{ $product->category->name }}</a>, <a href="#"
+                                class="hover:text-primary">Home</a></p>
                         <p><span class="font-bold text-gray-800 w-24 inline-block">Tags:</span> <a href="#"
                                 class="hover:text-primary">Furniture</a></p>
                         <div class="flex items-center">
@@ -322,7 +331,8 @@
                                     </span>
                                 @endif
                                 <span class="text-2xl text-primary font-bold">
-                                    Rp {{ $product->sale_price ? number_format($product->sale_price, 2, ',', '.') : number_format($product->regular_price, 2, ',', '.') }}
+                                    Rp
+                                    {{ $product->sale_price ? number_format($product->sale_price, 2, ',', '.') : number_format($product->regular_price, 2, ',', '.') }}
                                 </span>
                             </div>
                         </div>

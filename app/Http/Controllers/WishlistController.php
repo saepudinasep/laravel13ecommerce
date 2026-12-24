@@ -124,6 +124,11 @@ class WishlistController extends Controller
             );
         }
 
+        if ($product->sellableVariants()->isNotEmpty()) {
+            return redirect()->route('shop.product.details', $product->slug)
+                ->with('error', 'Please choose a size or color.');
+        }
+
         // Ambil harga terbaru dari database
         $price = (
             $product->sale_price &&

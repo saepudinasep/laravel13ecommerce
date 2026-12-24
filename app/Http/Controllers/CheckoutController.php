@@ -69,7 +69,7 @@ class CheckoutController extends Controller
         }
         $address['landmark'] ??= null;
         $request->validate(['save_address' => ['sometimes', 'boolean']]);
-        $lines = [$address['address'], $address['locality'], $quote['location']['district_name'].', '.$quote['location']['subdistrict_name'], $address['city'].', '.$address['state'].' '.$address['postal_code']];
+        $lines = [$address['address'], $address['locality'], $quote['location']['district_name'] . ', ' . $quote['location']['subdistrict_name'], $address['city'] . ', ' . $address['state'] . ' ' . $address['postal_code']];
         if (! empty($address['landmark'])) {
             $lines[] = $address['landmark'];
         }
@@ -78,14 +78,16 @@ class CheckoutController extends Controller
             'shipping_phone' => $address['phone'],
             'shipping_address' => implode("\n", $lines),
         ];
-        $items = Cart::instance('cart')->content()->map(fn ($item) => [
+        $items = Cart::instance('cart')->content()->map(fn($item) => [
             'product_id' => $item->id,
+            'variant_id' => $item->options['variant_id'] ?? null,
             'quantity' => $item->qty,
             'expected_price' => $item->price,
         ])->values()->all();
         Validator::make(['items' => $items], [
             'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.product_id' => ['required', 'integer', 'min:1'],
+            'items.*.variant_id' => ['nullable', 'integer', 'min:1'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
             'items.*.expected_price' => ['required', 'numeric', 'min:0'],
         ])->validate();
@@ -141,7 +143,7 @@ class CheckoutController extends Controller
                     $order->save();
                 });
             }
-        } catch (ConnectionException|DomainException|RequestException|UnexpectedValueException $exception) {
+        } catch (ConnectionException | DomainException | RequestException | UnexpectedValueException $exception) {
             report($exception);
 
             return back()->with('error', 'Unable to start payment. Please contact the administrator before retrying.');

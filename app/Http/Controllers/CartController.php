@@ -64,7 +64,7 @@ class CartController extends Controller
         ]);
         try {
             $locations = $shipping->locations($level, isset($validated['parent']) ? (int) $validated['parent'] : null);
-        } catch (ConnectionException|RequestException|UnexpectedValueException $exception) {
+        } catch (ConnectionException | RequestException | UnexpectedValueException $exception) {
             report($exception);
 
             return response()->json(['message' => 'Unable to load shipping locations. Please try again.'], 502);
@@ -86,7 +86,7 @@ class CartController extends Controller
         try {
             $location = $shipping->destination($validated);
             $rates = $shipping->rates((int) $location['id'], $cart['weight']);
-        } catch (ConnectionException|RequestException|UnexpectedValueException $exception) {
+        } catch (ConnectionException | RequestException | UnexpectedValueException $exception) {
             report($exception);
 
             return redirect()->route('cart.index')->with('error', 'Unable to calculate shipping. Please try again.');
@@ -102,14 +102,19 @@ class CartController extends Controller
         $rate = session('shipping_rates', [])[$validated['rate']] ?? null;
         $location = session('shipping_rate_location');
         $cart = session('shipping_rate_cart');
-        if (! $rate || ! $location || ! $cart || session('shipping_rate_expires', 0) < now()->timestamp
+        if (
+            ! $rate || ! $location || ! $cart || session('shipping_rate_expires', 0) < now()->timestamp
             || session('shipping_rate_origin') !== (string) config('services.rajaongkir.origin')
-            || $cart['signature'] !== $shipping->cartSignature(Cart::instance('cart')->content())['signature']) {
+            || $cart['signature'] !== $shipping->cartSignature(Cart::instance('cart')->content())['signature']
+        ) {
             throw ValidationException::withMessages(['shipping' => 'Please calculate shipping again.']);
         }
         session(['cart_shipping_quote' => [
-            'location' => $location, 'rate' => $rate, 'signature' => $cart['signature'],
-            'origin' => (string) config('services.rajaongkir.origin'), 'expires' => session('shipping_rate_expires'),
+            'location' => $location,
+            'rate' => $rate,
+            'signature' => $cart['signature'],
+            'origin' => (string) config('services.rajaongkir.origin'),
+            'expires' => session('shipping_rate_expires'),
         ]]);
         session()->forget(['shipping_rates', 'shipping_rate_location', 'shipping_rate_cart', 'shipping_rate_origin', 'shipping_rate_expires']);
 
@@ -121,24 +126,45 @@ class CartController extends Controller
         $validated = $request->validate([
             'product_id' => 'required|integer|exists:products,id',
             'quantity' => 'required|integer|min:1',
+            'variant_id' => 'nullable|integer',
         ]);
 
         // Ambil produk dari database
         $product = Product::where('status', '1')
             ->findOrFail($validated['product_id']);
 
-        // Tentukan harga produk dari database
-        $price = ($product->sale_price && $product->sale_price < $product->regular_price)
-            ? $product->sale_price
-            : $product->regular_price;
+        $choices = $product->sellableVariants();
+        $variant = null;
+        if ($choices->isNotEmpty()) {
+            $variant = $choices->firstWhere('id', (int) ($validated['variant_id'] ?? 0));
+            if (! $variant) {
+                return back()->with('error', 'Please choose a size or color.');
+            }
+        }
+
+        // Varian default mengikuti data di tabel products
+        $source = $variant && ! $variant->is_default ? $variant : $product;
+
+        $price = ($source->sale_price && $source->sale_price < $source->regular_price)
+            ? $source->sale_price
+            : $source->regular_price;
+
+        $options = $variant ? ['variant_id' => $variant->id] : [];
+        $rowId = md5((string) $product->id . serialize($options));
+        $inCart = (int) (Cart::instance('cart')->content()->get($rowId)->qty ?? 0);
+
+        if ($product->stock_status !== 'instock' || $inCart + $validated['quantity'] > $source->quantity) {
+            return back()->with('error', 'Not enough stock for this product.');
+        }
 
         // Tambahkan produk ke keranjang
         Cart::instance('cart')
             ->add(
                 $product->id,
-                $product->name,
-                $validated['quantity'],
-                (float) $price
+                $variant ? "{$product->name} ({$variant->name})" : $product->name,
+                (int) $validated['quantity'],
+                (float) $price,
+                $options
             )
             ->associate(Product::class);
 

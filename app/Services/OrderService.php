@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\StoreSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -24,33 +25,45 @@ class OrderService
                 throw ValidationException::withMessages(['customer' => 'The customer must be an active customer.']);
             }
 
-            $quantities = [];
-            $expectedPrices = [];
+            $lines = [];
             foreach ($items as $item) {
                 $id = (int) $item['product_id'];
-                $quantities[$id] = ($quantities[$id] ?? 0) + (int) $item['quantity'];
+                $variantId = (int) ($item['variant_id'] ?? 0);
+                $key = sprintf('%020d:%020d', $id, $variantId);
+                $lines[$key] ??= ['id' => $id, 'variant_id' => $variantId, 'quantity' => 0, 'expected' => []];
+                $lines[$key]['quantity'] += (int) $item['quantity'];
                 if (isset($item['expected_price'])) {
-                    $expectedPrices[$id][] = (int) round($item['expected_price'] * 100);
+                    $lines[$key]['expected'][] = (int) round($item['expected_price'] * 100);
                 }
             }
-            ksort($quantities);
-            if (! $quantities) {
+            ksort($lines); // urutan kunci yang konsisten mencegah deadlock
+            if (! $lines) {
                 throw ValidationException::withMessages(['items' => 'The order must contain at least one product.']);
             }
 
             $subtotalCents = 0;
             $snapshots = [];
-            foreach ($quantities as $id => $quantity) {
+            foreach ($lines as ['id' => $id, 'variant_id' => $variantId, 'quantity' => $quantity, 'expected' => $expected]) {
                 $product = Product::whereKey($id)->lockForUpdate()->first();
-                if (! $product || ! $product->status || $product->stock_status !== 'instock' || $quantity < 1 || $quantity > 100000 || $product->quantity < $quantity) {
+                $variant = $product?->variants()
+                    ->when($variantId, fn($query) => $query->whereKey($variantId), fn($query) => $query->where('is_default', true))
+                    ->lockForUpdate()->first();
+                // Varian default mengikuti data di tabel products
+                $source = $variant && ! $variant->is_default ? $variant : $product;
+
+                if (
+                    ! $product || ! $product->status || $product->stock_status !== 'instock'
+                    || ($variantId && (! $variant || ! $variant->is_active))
+                    || $quantity < 1 || $quantity > 100000 || $source->quantity < $quantity
+                ) {
                     throw ValidationException::withMessages(['items' => 'A product is unavailable or has insufficient stock.']);
                 }
 
-                $price = $product->sale_price && $product->sale_price < $product->regular_price
-                    ? $product->sale_price : $product->regular_price;
+                $price = $source->sale_price && $source->sale_price < $source->regular_price
+                    ? $source->sale_price : $source->regular_price;
                 [$whole, $fraction] = array_pad(explode('.', (string) $price, 2), 2, '0');
                 $cents = ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
-                foreach ($expectedPrices[$id] ?? [] as $expectedPrice) {
+                foreach ($expected as $expectedPrice) {
                     if ($expectedPrice !== $cents) {
                         throw ValidationException::withMessages(['items' => 'A product price has changed. Remove it from your cart and add it again before checkout.']);
                     }
@@ -59,13 +72,9 @@ class OrderService
                     throw ValidationException::withMessages(['items' => 'The order total is outside the supported range.']);
                 }
                 $subtotalCents += $cents * $quantity;
-                $snapshots[] = [$product, $quantity, $price];
+                $snapshots[] = [$product, $variant, $quantity, $price];
 
-                $product->quantity -= $quantity;
-                if ($product->quantity === 0) {
-                    $product->stock_status = 'outofstock';
-                }
-                $product->save();
+                $this->adjustStock($product, $variant, -$quantity);
             }
 
             if ($quote !== null) {
@@ -94,14 +103,16 @@ class OrderService
             $order->coupon_code = $couponCode;
             $order->discount = number_format($totals['discount'], 2, '.', '');
             $order->shipping_cost = $totals['shipping'];
-            $order->shipping_service = $quote ? 'JNE '.$quote['rate']['service'] : null;
+            $order->shipping_service = $quote ? 'JNE ' . $quote['rate']['service'] : null;
             $order->shipping_destination = $quote['location']['label'] ?? null;
             $order->save();
 
-            foreach ($snapshots as [$product, $quantity, $price]) {
+            foreach ($snapshots as [$product, $variant, $quantity, $price]) {
                 $item = new OrderItem;
                 $item->product_id = $product->id;
-                $item->product_name = $product->name;
+                $item->variant_id = $variant?->id;
+                $item->variant_name = $variant?->name ?: null;
+                $item->product_name = $variant?->name ? "{$product->name} ({$variant->name})" : $product->name;
                 $item->unit_price = $price;
                 $item->quantity = $quantity;
                 $order->items()->save($item);
@@ -117,21 +128,44 @@ class OrderService
             return;
         }
 
-        foreach ($order->items()->orderBy('product_id')->get() as $item) {
+        foreach ($order->items()->orderBy('product_id')->orderBy('variant_id')->get() as $item) {
             if ($item->product_id === null) {
                 continue;
             }
             $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
-            if ($product) {
-                $wasEmpty = $product->quantity === 0;
-                $product->quantity += $item->quantity;
-                if ($wasEmpty && $product->stock_status === 'outofstock') {
-                    $product->stock_status = 'instock';
-                }
-                $product->save();
+            if (! $product) {
+                continue;
             }
+            $variant = $product->variants()
+                ->when($item->variant_id, fn($query) => $query->whereKey($item->variant_id), fn($query) => $query->where('is_default', true))
+                ->lockForUpdate()->first();
+            // Varian sudah dihapus: stoknya tidak dikembalikan ke produk default
+            if (! $item->variant_id && $item->variant_name) {
+                continue;
+            }
+            $this->adjustStock($product, $variant, $item->quantity);
         }
         $order->status = 'cancelled';
         $order->save();
+    }
+
+    private function adjustStock(Product $product, ?ProductVariant $variant, int $change): void
+    {
+        if ($variant && ! $variant->is_default) {
+            $variant->quantity += $change;
+            $variant->save();
+        } else {
+            $product->quantity += $change;
+            $variant?->update(['quantity' => $product->quantity]);
+        }
+
+        $remaining = $product->quantity + $product->variants()
+            ->where('is_default', false)->where('is_active', true)->sum('quantity');
+        if ($remaining <= 0) {
+            $product->stock_status = 'outofstock';
+        } elseif ($change > 0 && $product->stock_status === 'outofstock') {
+            $product->stock_status = 'instock';
+        }
+        $product->save();
     }
 }
