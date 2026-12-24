@@ -42,6 +42,7 @@
             @if ($order->tracking_number)
                 <p>Tracking number: <strong>{{ $order->tracking_number }}</strong></p>
             @endif
+            @include('partials.payment-history')
             <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="flex flex-wrap gap-2">
                 @csrf @method('PUT')
                 <select name="status" required class="border rounded">

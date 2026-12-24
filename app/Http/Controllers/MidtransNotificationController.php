@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Payment;
 use App\Services\MidtransService;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
@@ -39,7 +40,8 @@ class MidtransNotificationController extends Controller
                 || ! preg_match('/^([0-9]+)(?:\\.0{1,2})?$/', $amount, $matches)
                 || (int) $matches[1] !== (int) $order->total
                 || (isset($status['currency']) && $status['currency'] !== 'IDR')
-                || ! is_string($status['transaction_status'] ?? null)) {
+                || ! is_string($status['transaction_status'] ?? null)
+            ) {
                 return false;
             }
             $state = strtolower($status['transaction_status']);
@@ -47,7 +49,8 @@ class MidtransNotificationController extends Controller
 
             if (($status['status_code'] ?? null) === '200'
                 && (($state === 'settlement' && ($fraud === null || $fraud === 'accept')) || ($state === 'capture' && $fraud === 'accept'))
-                && $order->status !== 'cancelled') {
+                && $order->status !== 'cancelled'
+            ) {
                 $order->payment_status = 'paid';
                 $order->save();
             } elseif (in_array($state, ['cancel', 'expire', 'deny', 'failure'], true)) {
@@ -62,6 +65,8 @@ class MidtransNotificationController extends Controller
             } elseif (! in_array($state, ['pending', 'authorize', 'capture', 'settlement'], true)) {
                 return false;
             }
+
+            Payment::record($order, $status);
 
             return true;
         }, attempts: 3);
