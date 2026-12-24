@@ -65,6 +65,13 @@ class Product extends Model
             ->values();
     }
 
+    /** Stok produk (varian default) ditambah stok varian aktif lainnya. */
+    public function getTotalStockAttribute(): int
+    {
+        return (int) $this->quantity + (int) $this->variants
+            ->where('is_default', false)->where('is_active', true)->sum('quantity');
+    }
+
     public function galleryImages()
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
