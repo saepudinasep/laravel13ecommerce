@@ -305,6 +305,13 @@
                                             class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
                                             <i class="fa-solid fa-bag-shopping"></i>
                                         </a>
+                                        <button type="button" title="Perbesar gambar"
+                                            aria-label="Perbesar {{ $product->name }}"
+                                            data-zoom="{{ asset('uploads/products/' . $product->image) }}"
+                                            data-name="{{ $product->name }}"
+                                            class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                        </button>
                                     </div>
                                 </div>
                                 <div class="text-center">
@@ -515,5 +522,36 @@
             // Initial state
             updatePriceRange();
         });
+    </script>
+
+    <dialog id="zoom-dialog" class="m-auto p-0 rounded-lg bg-white max-w-3xl w-[92vw] backdrop:bg-black/80">
+        <div class="flex justify-between items-center gap-4 p-3">
+            <p id="zoom-name" class="font-bold"></p>
+            <button type="button" id="zoom-close" aria-label="Tutup" class="text-2xl px-2">&times;</button>
+        </div>
+        <img id="zoom-image" src="" alt="" class="w-full max-h-[80vh] object-contain">
+    </dialog>
+
+    <script>
+        (function() {
+            const dialog = document.getElementById('zoom-dialog');
+            const image = document.getElementById('zoom-image');
+
+            document.querySelectorAll('[data-zoom]').forEach(button => {
+                button.addEventListener('click', event => {
+                    event.preventDefault();
+                    image.src = button.dataset.zoom;
+                    image.alt = button.dataset.name;
+                    document.getElementById('zoom-name').textContent = button.dataset.name;
+                    dialog.showModal();
+                });
+            });
+
+            document.getElementById('zoom-close').addEventListener('click', () => dialog.close());
+            // Klik area gelap untuk menutup; tombol Esc sudah otomatis
+            dialog.addEventListener('click', event => {
+                if (event.target === dialog) dialog.close();
+            });
+        })();
     </script>
 </x-app-layout>
