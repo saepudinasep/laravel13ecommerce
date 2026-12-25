@@ -22,18 +22,28 @@
                     );
                 @endphp
                 <div class="w-full lg:w-1/2">
-                    <div class="rounded border bg-gray-50 overflow-hidden">
+                    <div class="relative rounded border bg-gray-50 overflow-hidden">
                         @if ($photos)
                             <img id="main-photo" src="{{ asset('uploads/products/' . $photos[0]) }}"
                                 class="w-full h-auto object-cover" alt="{{ $product->name }}">
                         @endif
+                        @if (count($photos) > 1)
+                            <button type="button" id="photo-prev" aria-label="Foto sebelumnya"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/80 backdrop-blur text-gray-700 shadow-lg transition hover:bg-primary hover:text-white hover:scale-110">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button type="button" id="photo-next" aria-label="Foto berikutnya"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/80 backdrop-blur text-gray-700 shadow-lg transition hover:bg-primary hover:text-white hover:scale-110">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        @endif
                     </div>
                     @if (count($photos) > 1)
-                        <div class="grid grid-cols-4 sm:grid-cols-5 gap-2 mt-4">
+                        <div id="photo-strip" class="flex gap-2 mt-4 overflow-x-auto scroll-smooth">
                             @foreach ($photos as $index => $photo)
                                 <button type="button" data-photo="{{ asset('uploads/products/' . $photo) }}"
                                     aria-label="Foto {{ $index + 1 }}"
-                                    class="border-2 rounded overflow-hidden {{ $index === 0 ? 'border-primary' : 'border-transparent' }}">
+                                    class="shrink-0 w-1/5 border-2 rounded overflow-hidden {{ $index === 0 ? 'border-primary' : 'border-transparent' }}">
                                     <img src="{{ asset('uploads/products/thumbnails/' . $photo) }}" alt=""
                                         class="w-full aspect-square object-cover">
                                 </button>
@@ -168,7 +178,8 @@
                                 <a href="#" class="hover:text-primary"><i class="fa-brands fa-twitter"></i></a>
                                 <a href="#" class="hover:text-primary"><i
                                         class="fa-brands fa-pinterest-p"></i></a>
-                                <a href="#" class="hover:text-primary"><i class="fa-brands fa-instagram"></i></a>
+                                <a href="#" class="hover:text-primary"><i
+                                        class="fa-brands fa-instagram"></i></a>
                             </div>
                         </div>
                     </div>
@@ -381,14 +392,30 @@
     </script>
 
     <script>
-        document.querySelectorAll('[data-photo]').forEach(button => {
-            button.addEventListener('click', () => {
-                document.getElementById('main-photo').src = button.dataset.photo;
-                document.querySelectorAll('[data-photo]').forEach(other => {
-                    other.classList.toggle('border-primary', other === button);
-                    other.classList.toggle('border-transparent', other !== button);
+        (function() {
+            const thumbs = Array.from(document.querySelectorAll('[data-photo]'));
+            const strip = document.getElementById('photo-strip');
+            let current = 0;
+
+            function show(index) {
+                // Dari foto terakhir kembali ke pertama, dan sebaliknya
+                current = (index + thumbs.length) % thumbs.length;
+                document.getElementById('main-photo').src = thumbs[current].dataset.photo;
+
+                thumbs.forEach((thumb, i) => {
+                    thumb.classList.toggle('border-primary', i === current);
+                    thumb.classList.toggle('border-transparent', i !== current);
                 });
-            });
-        });
+
+                // Geser baris thumbnail tanpa menggulir halaman
+                const thumb = thumbs[current];
+                strip.scrollLeft += thumb.getBoundingClientRect().left - strip.getBoundingClientRect().left -
+                    (strip.clientWidth - thumb.clientWidth) / 2;
+            }
+
+            thumbs.forEach((thumb, index) => thumb.addEventListener('click', () => show(index)));
+            document.getElementById('photo-prev')?.addEventListener('click', () => show(current - 1));
+            document.getElementById('photo-next')?.addEventListener('click', () => show(current + 1));
+        })();
     </script>
 </x-app-layout>
