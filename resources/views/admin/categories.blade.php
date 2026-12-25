@@ -92,7 +92,7 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <span
-                                        class="bg-blue-50 text-blue-700 px-2 py-1 rounded text-xs font-semibold">0</span>
+                                        class="bg-blue-50 text-blue-700 px-2 py-1 rounded text-xs font-semibold">{{ $category->linked_products_count }}</span>
                                 </td>
                                 <td class="px-6 py-4">
                                     @if ($category->status)

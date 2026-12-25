@@ -23,7 +23,7 @@ return new class extends Migration
 
         DB::table('store_settings')->insert([
             'id' => 1,
-            'name' => 'Surfside Media',
+            'name' => 'Warung Coding',
             'is_online' => true,
             'created_at' => now(),
             'updated_at' => now(),
