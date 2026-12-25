@@ -1,4 +1,4 @@
-<x-admin-layout>>
+<x-admin-layout>
     <main class="flex-1 overflow-y-auto p-6">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold text-gray-800">Edit Coupon</h1>
@@ -94,6 +94,8 @@
                         @enderror
                     </div>
                 </div>
+
+                @include('partials.coupon-schedule')
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>

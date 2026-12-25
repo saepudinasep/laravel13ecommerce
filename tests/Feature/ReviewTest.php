@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ReviewImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -53,5 +56,12 @@ class ReviewTest extends TestCase
 
         $this->assertDatabaseCount('reviews', 1);
         $this->assertDatabaseHas('reviews', ['user_id' => $user->id, 'rating' => 4]);
+
+        $this->post(route('reviews.store', $product->id), [
+            'rating' => 4,
+            'images' => [UploadedFile::fake()->image('foto.jpg')],
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('review_images', 1);
+        File::delete(public_path('uploads/reviews/' . ReviewImage::value('path')));
     }
 }

@@ -68,4 +68,27 @@ class CouponLimitTest extends TestCase
         $this->assertSame(10000, app(CartPricing::class)->discount(100000, 'DISKON50'));
         $this->assertSame(5000, app(CartPricing::class)->discount(10000, 'DISKON50'));
     }
+
+    public function test_inactive_or_not_yet_started_coupon_is_rejected(): void
+    {
+        $coupon = new Coupon;
+        $coupon->forceFill([
+            'code' => 'NANTI',
+            'type' => 'fixed',
+            'value' => 10,
+            'cart_value' => 0,
+            'expiry_date' => now()->addWeek()->toDateString(),
+        ]);
+
+        foreach ([['is_active' => false, 'starts_at' => null], ['is_active' => true, 'starts_at' => now()->addDay()->toDateString()]] as $state) {
+            $coupon->forceFill($state)->save();
+
+            try {
+                app(CartPricing::class)->discount(10000, 'NANTI');
+                $this->fail('Coupon should be rejected.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('coupon', $exception->errors());
+            }
+        }
+    }
 }

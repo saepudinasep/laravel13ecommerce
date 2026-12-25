@@ -14,6 +14,7 @@
                         <p class="text-yellow-500">
                             {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</p>
                         <p class="whitespace-pre-line">{{ $review->comment }}</p>
+                        @include('partials.review-images')
                     </div>
                     <form method="POST" action="{{ route('admin.reviews.toggle', $review) }}">
                         @csrf @method('PUT')

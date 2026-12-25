@@ -19,6 +19,8 @@ class CartPricing
         $coupon = ($lock ? $query->lockForUpdate() : $query)->first();
         if (
             ! $coupon || $coupon->expiry_date < now()->toDateString()
+            || ($coupon->is_active !== null && ! $coupon->is_active)
+            || ($coupon->starts_at && substr((string) $coupon->starts_at, 0, 10) > now()->toDateString())
             || $subtotalCents < (int) round((float) $coupon->cart_value * 100)
             || (float) $coupon->value < 0
             || ($coupon->type === 'percent' && (float) $coupon->value > 100)

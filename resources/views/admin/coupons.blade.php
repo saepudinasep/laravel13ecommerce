@@ -76,11 +76,18 @@
                                         {{ number_format($coupon->value, 2) }}%
                                     @endif
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-600">Rp {{ number_format($coupon->cart_value, 2, ',', '.') }}
+                                <td class="px-6 py-4 text-sm text-gray-600">Rp
+                                    {{ number_format($coupon->cart_value, 2, ',', '.') }}
                                 </td>
                                 <td class="px-6 py-4">
                                     <span class="text-sm text-gray-600"><i class="fa-regular fa-calendar mr-1"></i>
                                         {{ \Carbon\Carbon::parse($coupon->expiry_date)->format('d-m-Y') }}</span>
+                                    @if (!$coupon->is_active)
+                                        <span class="block text-xs text-red-500">Inactive</span>
+                                    @elseif ($coupon->starts_at && $coupon->starts_at > now()->toDateString())
+                                        <span class="block text-xs text-yellow-600">Starts
+                                            {{ \Carbon\Carbon::parse($coupon->starts_at)->format('d-m-Y') }}</span>
+                                    @endif
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="flex items-center justify-end gap-2">
