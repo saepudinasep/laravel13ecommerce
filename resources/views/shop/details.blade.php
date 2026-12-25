@@ -1,11 +1,11 @@
 <x-app-layout>
     <div class="relative bg-sky-700 text-white h-64 flex items-center justify-center bg-cover bg-center"
-        style="background-image: url('assets/images/page-banner.jpg');">
+        style="background-image: url('{{ asset('assets/images/page-banner.jpg') }}');">
         <div class="absolute inset-0 bg-black bg-opacity-40"></div>
         <div class="relative z-10 text-center">
             <h2 class="text-4xl font-bold mb-2">Product Details</h2>
             <ul class="flex justify-center space-x-2 text-sm">
-                <li><a href="index.php" class="hover:text-primary">Home</a></li>
+                <li><a href="{{ route('home.index') }}" class="hover:text-primary">Home</a></li>
                 <li>/</li>
                 <li class="text-primary">Product Details</li>
             </ul>
@@ -16,37 +16,40 @@
         <div class="container mx-auto px-4">
             <div class="flex flex-col md:flex-row gap-12">
 
-                <div class="w-full md:w-1/2 overflow-hidden">
-                    <div class="swiper gallery-top mb-4 rounded border bg-gray-50">
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide"><img src="{{ asset('uploads/products/' . $product->image) }}"
-                                    class="w-full h-auto object-cover" alt="{{ $product->name }}"></div>
-                            @if ($product->images)
-                                @foreach (explode(',', $product->images) as $image)
-                                    <div class="swiper-slide"><img src="{{ asset('uploads/products/' . $image) }}"
-                                            class="w-full h-auto object-cover" alt="{{ $product->name }}"></div>
-                                @endforeach
-                            @endif
-                        </div>
+                @php
+                    $photos = array_values(
+                        array_filter(array_map('trim', [$product->image, ...explode(',', (string) $product->images)])),
+                    );
+                @endphp
+                <div class="w-full lg:w-1/2">
+                    <div class="relative rounded border bg-gray-50 overflow-hidden">
+                        @if ($photos)
+                            <img id="main-photo" src="{{ asset('uploads/products/' . $photos[0]) }}"
+                                class="w-full h-auto object-cover" alt="{{ $product->name }}">
+                        @endif
+                        @if (count($photos) > 1)
+                            <button type="button" id="photo-prev" aria-label="Foto sebelumnya"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/80 backdrop-blur text-gray-700 shadow-lg transition hover:bg-primary hover:text-white hover:scale-110">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button type="button" id="photo-next" aria-label="Foto berikutnya"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/80 backdrop-blur text-gray-700 shadow-lg transition hover:bg-primary hover:text-white hover:scale-110">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        @endif
                     </div>
-                    <div class="swiper gallery-thumbs mt-4">
-                        <div class="swiper-wrapper">
-
-                            <div class="swiper-slide cursor-pointer border rounded overflow-hidden">
-                                <img src="{{ asset('uploads/products/thumbnails/' . $product->image) }}"
-                                    class="w-full h-full object-cover" alt="{{ $product->name }}">
-                            </div>
-                            @if ($product->images)
-                                @foreach (explode(',', $product->images) as $image)
-                                    <div class="swiper-slide cursor-pointer border rounded overflow-hidden">
-                                        <img src="{{ asset('uploads/products/thumbnails/' . $image) }}"
-                                            class="w-full h-full object-cover" alt="{{ $product->name }}">
-                                    </div>
-                                @endforeach
-                            @endif
-
+                    @if (count($photos) > 1)
+                        <div id="photo-strip" class="flex gap-2 mt-4 overflow-x-auto scroll-smooth">
+                            @foreach ($photos as $index => $photo)
+                                <button type="button" data-photo="{{ asset('uploads/products/' . $photo) }}"
+                                    aria-label="Foto {{ $index + 1 }}"
+                                    class="shrink-0 w-1/5 border-2 rounded overflow-hidden {{ $index === 0 ? 'border-primary' : 'border-transparent' }}">
+                                    <img src="{{ asset('uploads/products/thumbnails/' . $photo) }}" alt=""
+                                        class="w-full aspect-square object-cover">
+                                </button>
+                            @endforeach
                         </div>
-                    </div>
+                    @endif
                 </div>
 
                 <div class="w-full lg:w-1/2">
@@ -159,11 +162,15 @@
                         <p><span class="font-bold text-gray-800 w-24 inline-block">SKU:</span> {{ $product->SKU }}</p>
                         <p><span class="font-bold text-gray-800 w-24 inline-block">Brand:</span>
                             {{ $product->brand->name }}</p>
-                        <p><span class="font-bold text-gray-800 w-24 inline-block">Categories:</span> <a href="#"
-                                class="hover:text-primary">{{ $product->category->name }}</a>, <a href="#"
-                                class="hover:text-primary">Home</a></p>
-                        <p><span class="font-bold text-gray-800 w-24 inline-block">Tags:</span> <a href="#"
-                                class="hover:text-primary">Furniture</a></p>
+                        <p><span class="font-bold text-gray-800 w-24 inline-block">Categories:</span>
+                            @foreach ($product->categories->push($product->category)->filter()->unique('id') as $category)
+                                <a href="{{ route('shop.index', ['category' => [$category->id]]) }}"
+                                    class="hover:text-primary">{{ $category->name }}</a>
+                                @if (!$loop->last)
+                                    ,
+                                @endif
+                            @endforeach
+                        </p>
                         <div class="flex items-center">
                             <span class="font-bold text-gray-800 w-24 inline-block">Share:</span>
                             <div class="flex space-x-4">
@@ -296,27 +303,6 @@
             }
 
             // =====================================
-            // PRODUCT MAIN GALLERY
-            // =====================================
-            const galleryThumbs = new Swiper('.gallery-thumbs', {
-                spaceBetween: 10,
-                slidesPerView: 5,
-                freeMode: true,
-                watchSlidesProgress: true,
-                slideToClickedSlide: true,
-            });
-
-            const galleryTop = new Swiper('.gallery-top', {
-                spaceBetween: 10,
-                slidesPerView: 1,
-                loop: false,
-                thumbs: {
-                    swiper: galleryThumbs,
-                },
-            });
-
-
-            // =====================================
             // RELATED PRODUCTS SLIDER
             // =====================================
             const relatedSlider = new Swiper('.related-slider', {
@@ -403,5 +389,33 @@
             });
 
         });
+    </script>
+
+    <script>
+        (function() {
+            const thumbs = Array.from(document.querySelectorAll('[data-photo]'));
+            const strip = document.getElementById('photo-strip');
+            let current = 0;
+
+            function show(index) {
+                // Dari foto terakhir kembali ke pertama, dan sebaliknya
+                current = (index + thumbs.length) % thumbs.length;
+                document.getElementById('main-photo').src = thumbs[current].dataset.photo;
+
+                thumbs.forEach((thumb, i) => {
+                    thumb.classList.toggle('border-primary', i === current);
+                    thumb.classList.toggle('border-transparent', i !== current);
+                });
+
+                // Geser baris thumbnail tanpa menggulir halaman
+                const thumb = thumbs[current];
+                strip.scrollLeft += thumb.getBoundingClientRect().left - strip.getBoundingClientRect().left -
+                    (strip.clientWidth - thumb.clientWidth) / 2;
+            }
+
+            thumbs.forEach((thumb, index) => thumb.addEventListener('click', () => show(index)));
+            document.getElementById('photo-prev')?.addEventListener('click', () => show(current - 1));
+            document.getElementById('photo-next')?.addEventListener('click', () => show(current + 1));
+        })();
     </script>
 </x-app-layout>
