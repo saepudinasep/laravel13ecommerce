@@ -50,7 +50,7 @@ class AdminController extends Controller
             'customersTrend' => $this->monthlyChange((float) $customers->current_customers, (float) $customers->previous_customers),
             'recentOrders' => Order::with([
                 'user:id,name',
-                'items' => fn ($query) => $query->select('id', 'order_id', 'product_name')->orderBy('id'),
+                'items' => fn($query) => $query->select('id', 'order_id', 'product_name')->orderBy('id'),
             ])
                 ->orderByDesc('created_at')->orderByDesc('id')->limit(5)->get(),
         ]);
@@ -174,7 +174,7 @@ class AdminController extends Controller
 
     public function categories()
     {
-        $query = Category::query();
+        $query = Category::with('parent')->withCount('linkedProducts');
         if ($search = request('search')) {
             $query->where('name', 'like', "%{$search}%");
         }
@@ -185,9 +185,36 @@ class AdminController extends Controller
         return view('admin.categories', compact('categories'));
     }
 
+    /** Pilihan induk: semua kategori kecuali dirinya sendiri dan turunannya. */
+    private function parentOptions(?Category $current = null)
+    {
+        $all = Category::all()->keyBy('id');
+
+        // Rantai dari kategori teratas sampai kategori ini
+        $path = function (Category $category) use ($all) {
+            $chain = [];
+            while ($category && ! isset($chain[$category->id])) {
+                $chain[$category->id] = $category->name;
+                $category = $all->get($category->parent_id);
+            }
+
+            return array_reverse($chain, true);
+        };
+
+        return $all->map(fn(Category $category) => [$category, $path($category)])
+            ->reject(fn(array $row) => $current && isset($row[1][$current->id]))
+            ->map(function (array $row) {
+                $option = clone $row[0];
+                $option->name = implode(' > ', $row[1]);
+
+                return $option;
+            })
+            ->sortBy('name')->values();
+    }
+
     public function categoryAdd()
     {
-        $parentCategories = Category::where('parent_id', null)->orderBy('name', 'ASC')->get();
+        $parentCategories = $this->parentOptions();
         return view('admin.category-add', compact('parentCategories'));
     }
 
@@ -222,7 +249,7 @@ class AdminController extends Controller
     public function categoryEdit($id)
     {
         $category = Category::findOrFail($id);
-        $parentCategories = Category::where('parent_id', null)->where('id', '!=', $id)->orderBy('name', 'ASC')->get();
+        $parentCategories = $this->parentOptions($category);
         return view('admin.category-edit', compact('category', 'parentCategories'));
     }
 
@@ -231,7 +258,7 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:categories,slug,' . $id,
-            'parent_id' => 'nullable|exists:categories,id',
+            'parent_id' => ['nullable', \Illuminate\Validation\Rule::in($this->parentOptions(Category::findOrFail($id))->pluck('id'))],
             'image' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
             'status' => 'nullable|boolean',
         ]);
@@ -278,5 +305,4 @@ class AdminController extends Controller
     {
         return view('admin.review');
     }
-
 }

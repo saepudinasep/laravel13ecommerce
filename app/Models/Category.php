@@ -18,6 +18,12 @@ class Category extends Model
         return $this->hasMany(Category::class, 'parent_id');
     }
 
+    /** Semua produk di kategori ini, baik kategori utama maupun tambahan. */
+    public function linkedProducts()
+    {
+        return $this->belongsToMany(Product::class, 'category_product');
+    }
+
     public function products()
     {
         return $this->hasMany(Product::class, 'category_id');
