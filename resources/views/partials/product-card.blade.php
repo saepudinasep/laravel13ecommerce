@@ -11,6 +11,7 @@
         @if ($onSale)
             <span class="line-through text-gray-400">Rp {{ number_format($product->regular_price, 0, ',', '.') }}</span>
         @endif
-        <span class="font-bold text-primary">Rp {{ number_format($onSale ? $product->sale_price : $product->regular_price, 0, ',', '.') }}</span>
+        <span class="font-bold text-primary">Rp
+            {{ number_format($onSale ? $product->sale_price : $product->regular_price, 0, ',', '.') }}</span>
     </p>
 </a>

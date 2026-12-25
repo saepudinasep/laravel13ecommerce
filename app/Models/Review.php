@@ -13,6 +13,11 @@ class Review extends Model
         return ['is_visible' => 'boolean'];
     }
 
+    public function images()
+    {
+        return $this->hasMany(ReviewImage::class);
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class);

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class ReviewController extends Controller
 {
@@ -13,7 +15,7 @@ class ReviewController extends Controller
      */
     public function index()
     {
-        return view('admin.review', ['reviews' => Review::with(['product', 'user'])->latest()->paginate(20)]);
+        return view('admin.review', ['reviews' => Review::with(['product', 'user', 'images'])->latest()->paginate(20)]);
     }
 
     /**
@@ -34,10 +36,27 @@ class ReviewController extends Controller
         $data = $request->validate([
             'rating' => 'required|integer|between:1,5',
             'comment' => 'nullable|string|max:1000',
+            'images' => 'nullable|array|max:3',
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+        unset($data['images']);
 
         // Satu review per pembeli; kirim lagi berarti memperbarui
-        $product->reviews()->updateOrCreate(['user_id' => $request->user()->id], $data);
+        $review = $product->reviews()->updateOrCreate(['user_id' => $request->user()->id], $data);
+
+        // Foto baru menggantikan foto lama; tanpa unggahan, foto lama dipertahankan
+        if ($request->hasFile('images')) {
+            foreach ($review->images as $old) {
+                File::delete(public_path('uploads/reviews/' . $old->path));
+                $old->delete();
+            }
+
+            foreach ($request->file('images') as $file) {
+                $name = Str::uuid() . '.' . $file->extension();
+                $file->move(public_path('uploads/reviews'), $name);
+                $review->images()->create(['path' => $name]);
+            }
+        }
 
         return back()->with('success', 'Review saved. Thank you!');
     }
