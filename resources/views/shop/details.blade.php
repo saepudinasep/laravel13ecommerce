@@ -1,11 +1,11 @@
 <x-app-layout>
     <div class="relative bg-sky-700 text-white h-64 flex items-center justify-center bg-cover bg-center"
-        style="background-image: url('assets/images/page-banner.jpg');">
+        style="background-image: url('{{ asset('assets/images/page-banner.jpg') }}');">
         <div class="absolute inset-0 bg-black bg-opacity-40"></div>
         <div class="relative z-10 text-center">
             <h2 class="text-4xl font-bold mb-2">Product Details</h2>
             <ul class="flex justify-center space-x-2 text-sm">
-                <li><a href="index.php" class="hover:text-primary">Home</a></li>
+                <li><a href="{{ route('home.index') }}" class="hover:text-primary">Home</a></li>
                 <li>/</li>
                 <li class="text-primary">Product Details</li>
             </ul>
@@ -16,37 +16,30 @@
         <div class="container mx-auto px-4">
             <div class="flex flex-col md:flex-row gap-12">
 
-                <div class="w-full md:w-1/2 overflow-hidden">
-                    <div class="swiper gallery-top mb-4 rounded border bg-gray-50">
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide"><img src="{{ asset('uploads/products/' . $product->image) }}"
-                                    class="w-full h-auto object-cover" alt="{{ $product->name }}"></div>
-                            @if ($product->images)
-                                @foreach (explode(',', $product->images) as $image)
-                                    <div class="swiper-slide"><img src="{{ asset('uploads/products/' . $image) }}"
-                                            class="w-full h-auto object-cover" alt="{{ $product->name }}"></div>
-                                @endforeach
-                            @endif
-                        </div>
+                @php
+                    $photos = array_values(
+                        array_filter(array_map('trim', [$product->image, ...explode(',', (string) $product->images)])),
+                    );
+                @endphp
+                <div class="w-full lg:w-1/2">
+                    <div class="rounded border bg-gray-50 overflow-hidden">
+                        @if ($photos)
+                            <img id="main-photo" src="{{ asset('uploads/products/' . $photos[0]) }}"
+                                class="w-full h-auto object-cover" alt="{{ $product->name }}">
+                        @endif
                     </div>
-                    <div class="swiper gallery-thumbs mt-4">
-                        <div class="swiper-wrapper">
-
-                            <div class="swiper-slide cursor-pointer border rounded overflow-hidden">
-                                <img src="{{ asset('uploads/products/thumbnails/' . $product->image) }}"
-                                    class="w-full h-full object-cover" alt="{{ $product->name }}">
-                            </div>
-                            @if ($product->images)
-                                @foreach (explode(',', $product->images) as $image)
-                                    <div class="swiper-slide cursor-pointer border rounded overflow-hidden">
-                                        <img src="{{ asset('uploads/products/thumbnails/' . $image) }}"
-                                            class="w-full h-full object-cover" alt="{{ $product->name }}">
-                                    </div>
-                                @endforeach
-                            @endif
-
+                    @if (count($photos) > 1)
+                        <div class="grid grid-cols-4 sm:grid-cols-5 gap-2 mt-4">
+                            @foreach ($photos as $index => $photo)
+                                <button type="button" data-photo="{{ asset('uploads/products/' . $photo) }}"
+                                    aria-label="Foto {{ $index + 1 }}"
+                                    class="border-2 rounded overflow-hidden {{ $index === 0 ? 'border-primary' : 'border-transparent' }}">
+                                    <img src="{{ asset('uploads/products/thumbnails/' . $photo) }}" alt=""
+                                        class="w-full aspect-square object-cover">
+                                </button>
+                            @endforeach
                         </div>
-                    </div>
+                    @endif
                 </div>
 
                 <div class="w-full lg:w-1/2">
@@ -159,11 +152,15 @@
                         <p><span class="font-bold text-gray-800 w-24 inline-block">SKU:</span> {{ $product->SKU }}</p>
                         <p><span class="font-bold text-gray-800 w-24 inline-block">Brand:</span>
                             {{ $product->brand->name }}</p>
-                        <p><span class="font-bold text-gray-800 w-24 inline-block">Categories:</span> <a href="#"
-                                class="hover:text-primary">{{ $product->category->name }}</a>, <a href="#"
-                                class="hover:text-primary">Home</a></p>
-                        <p><span class="font-bold text-gray-800 w-24 inline-block">Tags:</span> <a href="#"
-                                class="hover:text-primary">Furniture</a></p>
+                        <p><span class="font-bold text-gray-800 w-24 inline-block">Categories:</span>
+                            @foreach ($product->categories->push($product->category)->filter()->unique('id') as $category)
+                                <a href="{{ route('shop.index', ['category' => [$category->id]]) }}"
+                                    class="hover:text-primary">{{ $category->name }}</a>
+                                @if (!$loop->last)
+                                    ,
+                                @endif
+                            @endforeach
+                        </p>
                         <div class="flex items-center">
                             <span class="font-bold text-gray-800 w-24 inline-block">Share:</span>
                             <div class="flex space-x-4">
@@ -171,8 +168,7 @@
                                 <a href="#" class="hover:text-primary"><i class="fa-brands fa-twitter"></i></a>
                                 <a href="#" class="hover:text-primary"><i
                                         class="fa-brands fa-pinterest-p"></i></a>
-                                <a href="#" class="hover:text-primary"><i
-                                        class="fa-brands fa-instagram"></i></a>
+                                <a href="#" class="hover:text-primary"><i class="fa-brands fa-instagram"></i></a>
                             </div>
                         </div>
                     </div>
@@ -296,27 +292,6 @@
             }
 
             // =====================================
-            // PRODUCT MAIN GALLERY
-            // =====================================
-            const galleryThumbs = new Swiper('.gallery-thumbs', {
-                spaceBetween: 10,
-                slidesPerView: 5,
-                freeMode: true,
-                watchSlidesProgress: true,
-                slideToClickedSlide: true,
-            });
-
-            const galleryTop = new Swiper('.gallery-top', {
-                spaceBetween: 10,
-                slidesPerView: 1,
-                loop: false,
-                thumbs: {
-                    swiper: galleryThumbs,
-                },
-            });
-
-
-            // =====================================
             // RELATED PRODUCTS SLIDER
             // =====================================
             const relatedSlider = new Swiper('.related-slider', {
@@ -402,6 +377,18 @@
                 });
             });
 
+        });
+    </script>
+
+    <script>
+        document.querySelectorAll('[data-photo]').forEach(button => {
+            button.addEventListener('click', () => {
+                document.getElementById('main-photo').src = button.dataset.photo;
+                document.querySelectorAll('[data-photo]').forEach(other => {
+                    other.classList.toggle('border-primary', other === button);
+                    other.classList.toggle('border-transparent', other !== button);
+                });
+            });
         });
     </script>
 </x-app-layout>
