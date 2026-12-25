@@ -300,14 +300,11 @@
                                             @endif
 
                                         </button>
-                                        <button
+                                        <a href="{{ route('shop.product.details', $product->slug) }}"
+                                            title="Pilih dan beli"
                                             class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
                                             <i class="fa-solid fa-bag-shopping"></i>
-                                        </button>
-                                        <button
-                                            class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
-                                            <i class="fa-solid fa-magnifying-glass"></i>
-                                        </button>
+                                        </a>
                                     </div>
                                 </div>
                                 <div class="text-center">
@@ -336,97 +333,47 @@
                     </div>
 
                     <div id="product-list-view" class="flex flex-col space-y-8 hidden">
-                        <div
-                            class="flex flex-col md:flex-row gap-6 bg-white border rounded-lg p-4 hover:shadow-lg transition">
-                            <div class="w-full md:w-1/3 relative bg-gray-100 rounded overflow-hidden">
-                                <a href="details.php"><img src="assets/images/product/product-01.jpg" alt="Product"
-                                        class="w-full h-full object-cover"></a>
-                            </div>
-                            <div class="w-full md:w-2/3 flex flex-col justify-center">
-                                <h4 class="text-xl font-bold hover:text-primary mb-2"><a href="details.php">Elona
-                                        bedside
-                                        grey table</a></h4>
-                                <p class="text-primary font-bold text-lg mb-4">$40.00</p>
-                                <p class="text-gray-600 mb-6 text-sm leading-relaxed">
-                                    Block out the haters with the fresh adidas® Originals Kaval Windbreaker Jacket. Part
-                                    of
-                                    the Kaval Collection. Regular fit is eased, but not sloppy, and perfect for any
-                                    activity.
-                                </p>
-                                <div class="flex space-x-2">
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-regular fa-heart"></i></button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-magnifying-glass"></i></button>
+                        @foreach ($products as $product)
+                            @php
+                                $onSale = $product->sale_price && $product->sale_price < $product->regular_price;
+                            @endphp
+                            <div
+                                class="flex flex-col md:flex-row gap-6 bg-white border rounded-lg p-4 hover:shadow-lg transition">
+                                <a href="{{ route('shop.product.details', $product->slug) }}"
+                                    class="w-full md:w-1/3 bg-gray-100 rounded overflow-hidden">
+                                    <img src="{{ asset('uploads/products/thumbnails/' . $product->image) }}"
+                                        alt="{{ $product->name }}" class="w-full h-64 object-cover">
+                                </a>
+                                <div class="w-full md:w-2/3 flex flex-col justify-center">
+                                    <h4 class="text-xl font-bold hover:text-primary mb-2">
+                                        <a
+                                            href="{{ route('shop.product.details', $product->slug) }}">{{ $product->name }}</a>
+                                    </h4>
+                                    <p class="mb-4">
+                                        @if ($onSale)
+                                            <span class="text-gray-400 line-through mr-2">Rp
+                                                {{ number_format($product->regular_price, 0, ',', '.') }}</span>
+                                        @endif
+                                        <span class="text-primary font-bold text-lg">Rp
+                                            {{ number_format($onSale ? $product->sale_price : $product->regular_price, 0, ',', '.') }}</span>
+                                    </p>
+                                    <p class="text-gray-600 mb-6 text-sm leading-relaxed">
+                                        {{ \Illuminate\Support\Str::limit(strip_tags((string) $product->short_description), 180) }}
+                                    </p>
+                                    <div class="flex space-x-2">
+                                        <button type="submit" form="wishlist-add-form" name="product_id"
+                                            value="{{ $product->id }}" title="Wishlist"
+                                            class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition">
+                                            <i class="fa-regular fa-heart"></i>
+                                        </button>
+                                        <a href="{{ route('shop.product.details', $product->slug) }}"
+                                            class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition">
+                                            <i class="fa-solid fa-bag-shopping"></i> Lihat Produk
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <div
-                            class="flex flex-col md:flex-row gap-6 bg-white border rounded-lg p-4 hover:shadow-lg transition">
-                            <div class="w-full md:w-1/3 relative bg-gray-100 rounded overflow-hidden">
-                                <a href="details.php"><img src="" alt=""
-                                        class="w-full h-full object-cover"></a>
-                            </div>
-                            <div class="w-full md:w-2/3 flex flex-col justify-center">
-                                <h4 class="text-xl font-bold hover:text-primary mb-2"><a href="details.php">Simple
-                                        Minimal
-                                        Chair</a></h4>
-                                <p class="text-primary font-bold text-lg mb-4">$240.00</p>
-                                <p class="text-gray-600 mb-6 text-sm leading-relaxed">
-                                    Block out the haters with the fresh adidas® Originals Kaval Windbreaker Jacket. Part
-                                    of
-                                    the Kaval Collection. Regular fit is eased, but not sloppy, and perfect for any
-                                    activity.
-                                </p>
-                                <div class="flex space-x-2">
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-regular fa-heart"></i></button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-magnifying-glass"></i></button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div
-                            class="flex flex-col md:flex-row gap-6 bg-white border rounded-lg p-4 hover:shadow-lg transition">
-                            <div class="w-full md:w-1/3 relative bg-gray-100 rounded overflow-hidden">
-                                <a href="details.php"><img src="assets/images/product/product-03.jpg" alt="Product"
-                                        class="w-full h-full object-cover"></a>
-                            </div>
-                            <div class="w-full md:w-2/3 flex flex-col justify-center">
-                                <h4 class="text-xl font-bold hover:text-primary mb-2"><a href="details.php">Pendant
-                                        Chandelier Light</a></h4>
-                                <p class="text-primary font-bold text-lg mb-4">$40.00</p>
-                                <p class="text-gray-600 mb-6 text-sm leading-relaxed">
-                                    Block out the haters with the fresh adidas® Originals Kaval Windbreaker Jacket. Part
-                                    of
-                                    the Kaval Collection. Regular fit is eased, but not sloppy, and perfect for any
-                                    activity.
-                                </p>
-                                <div class="flex space-x-2">
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-regular fa-heart"></i></button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-magnifying-glass"></i></button>
-                                </div>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
 
                     <div class="mt-12 flex justify-center">
@@ -441,6 +388,35 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('form-filter');
+
+            // Toggle tampilan grid / list
+            const views = {
+                grid: [document.getElementById('btn-grid'), document.getElementById('product-grid-view')],
+                list: [document.getElementById('btn-list'), document.getElementById('product-list-view')],
+            };
+
+            function showView(name) {
+                Object.entries(views).forEach(([key, [button, panel]]) => {
+                    const active = key === name;
+                    panel.classList.toggle('hidden', !active);
+                    button.classList.toggle('bg-primary', active);
+                    button.classList.toggle('text-white', active);
+                    button.classList.toggle('bg-gray-200', !active);
+                });
+
+                try {
+                    localStorage.setItem('shop-view', name);
+                } catch (error) {}
+            }
+
+            Object.entries(views).forEach(([key, [button]]) => {
+                button.type = 'button'; // jangan ikut mengirim form filter
+                button.addEventListener('click', () => showView(key));
+            });
+
+            try {
+                if (localStorage.getItem('shop-view') === 'list') showView('list');
+            } catch (error) {}
 
             // Auto submit filter checkbox dan sorting
             document.querySelectorAll('.auto-submit, .filter-checkbox').forEach(element => {
