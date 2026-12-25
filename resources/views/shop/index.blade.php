@@ -49,7 +49,7 @@
 
                 <aside class="w-full lg:w-1/4 order-2 lg:order-1 space-y-8">
 
-                    @if (request()->anyFilled(['search', 'brand', 'category', 'min_price', 'max_price', 'sort_by', 'per_page']))
+                    @if (request()->anyFilled(['search', 'brand', 'category', 'color', 'min_price', 'max_price', 'sort_by', 'per_page']))
                         <div class="flex items-center space-x-2">
                             Filters Applied :
                             <a href="{{ route('shop.index') }}" class="text-sm text-gray-500 hover:text-primary"><i
@@ -157,61 +157,43 @@
                         </button>
                     </div>
 
-                    <div class="bg-gray-50 p-6 rounded-lg border">
-                        <h4 class="font-bold text-lg mb-4">Filter By Color</h4>
-                        <ul class="space-y-3">
-                            <li class="flex items-center">
-                                <input type="checkbox" id="c1" class="hidden peer">
-                                <label for="c1"
-                                    class="flex items-center cursor-pointer hover:text-primary peer-checked:text-primary group">
-                                    <span
-                                        class="w-4 h-4 rounded-full bg-blue-500 mr-3 border border-gray-200 group-hover:shadow-md"></span>
-                                    Blue
-                                </label>
-                            </li>
-                            <li class="flex items-center">
-                                <input type="checkbox" id="c2" class="hidden peer">
-                                <label for="c2"
-                                    class="flex items-center cursor-pointer hover:text-primary peer-checked:text-primary group">
-                                    <span
-                                        class="w-4 h-4 rounded-full bg-green-500 mr-3 border border-gray-200 group-hover:shadow-md"></span>
-                                    Green
-                                </label>
-                            </li>
-                            <li class="flex items-center">
-                                <input type="checkbox" id="c3" class="hidden peer">
-                                <label for="c3"
-                                    class="flex items-center cursor-pointer hover:text-primary peer-checked:text-primary group">
-                                    <span
-                                        class="w-4 h-4 rounded-full bg-gray-500 mr-3 border border-gray-200 group-hover:shadow-md"></span>
-                                    Gray
-                                </label>
-                            </li>
-                            <li class="flex items-center">
-                                <input type="checkbox" id="c4" class="hidden peer">
-                                <label for="c4"
-                                    class="flex items-center cursor-pointer hover:text-primary peer-checked:text-primary group">
-                                    <span
-                                        class="w-4 h-4 rounded-full bg-black mr-3 border border-gray-200 group-hover:shadow-md"></span>
-                                    Black
-                                </label>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-gray-50 p-6 rounded-lg border">
-                        <h4 class="font-bold text-lg mb-4">Tags</h4>
-                        <div class="flex flex-wrap gap-2">
-                            <a href="#"
-                                class="px-3 py-1 bg-white border rounded text-sm hover:bg-primary hover:text-white transition">Clothing</a>
-                            <a href="#"
-                                class="px-3 py-1 bg-white border rounded text-sm hover:bg-primary hover:text-white transition">Furniture</a>
-                            <a href="#"
-                                class="px-3 py-1 bg-white border rounded text-sm hover:bg-primary hover:text-white transition">Lights</a>
-                            <a href="#"
-                                class="px-3 py-1 bg-white border rounded text-sm hover:bg-primary hover:text-white transition">Modern</a>
+                    @if ($colors->isNotEmpty())
+                        @php
+                            $swatches = [
+                                'hitam' => '#000000',
+                                'putih' => '#ffffff',
+                                'merah' => '#ef4444',
+                                'biru' => '#3b82f6',
+                                'navy' => '#1e3a8a',
+                                'hijau' => '#22c55e',
+                                'kuning' => '#facc15',
+                                'abu-abu' => '#6b7280',
+                                'oranye' => '#f97316',
+                                'black' => '#000000',
+                                'white' => '#ffffff',
+                                'red' => '#ef4444',
+                                'blue' => '#3b82f6',
+                                'green' => '#22c55e',
+                                'gray' => '#6b7280',
+                            ];
+                        @endphp
+                        <div class="bg-gray-50 p-6 rounded-lg border">
+                            <h4 class="font-bold text-lg mb-4">Filter By Color</h4>
+                            <ul class="space-y-3">
+                                @foreach ($colors as $color)
+                                    <li>
+                                        <label class="flex items-center cursor-pointer hover:text-primary">
+                                            <input type="checkbox" name="color[]" value="{{ $color }}"
+                                                class="filter-checkbox mr-3" @checked(in_array($color, (array) request('color')))>
+                                            <span class="w-4 h-4 rounded-full mr-2 border border-gray-300"
+                                                style="background-color: {{ $swatches[strtolower($color)] ?? '#d1d5db' }}"></span>
+                                            {{ $color }}
+                                        </label>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
-                    </div>
+                    @endif
 
                 </aside>
 
@@ -318,11 +300,15 @@
                                             @endif
 
                                         </button>
-                                        <button
+                                        <a href="{{ route('shop.product.details', $product->slug) }}"
+                                            title="Pilih dan beli"
                                             class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
                                             <i class="fa-solid fa-bag-shopping"></i>
-                                        </button>
-                                        <button
+                                        </a>
+                                        <button type="button" title="Perbesar gambar"
+                                            aria-label="Perbesar {{ $product->name }}"
+                                            data-zoom="{{ asset('uploads/products/' . $product->image) }}"
+                                            data-name="{{ $product->name }}"
                                             class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
                                             <i class="fa-solid fa-magnifying-glass"></i>
                                         </button>
@@ -354,97 +340,47 @@
                     </div>
 
                     <div id="product-list-view" class="flex flex-col space-y-8 hidden">
-                        <div
-                            class="flex flex-col md:flex-row gap-6 bg-white border rounded-lg p-4 hover:shadow-lg transition">
-                            <div class="w-full md:w-1/3 relative bg-gray-100 rounded overflow-hidden">
-                                <a href="details.php"><img src="assets/images/product/product-01.jpg" alt="Product"
-                                        class="w-full h-full object-cover"></a>
-                            </div>
-                            <div class="w-full md:w-2/3 flex flex-col justify-center">
-                                <h4 class="text-xl font-bold hover:text-primary mb-2"><a href="details.php">Elona
-                                        bedside
-                                        grey table</a></h4>
-                                <p class="text-primary font-bold text-lg mb-4">$40.00</p>
-                                <p class="text-gray-600 mb-6 text-sm leading-relaxed">
-                                    Block out the haters with the fresh adidas® Originals Kaval Windbreaker Jacket. Part
-                                    of
-                                    the Kaval Collection. Regular fit is eased, but not sloppy, and perfect for any
-                                    activity.
-                                </p>
-                                <div class="flex space-x-2">
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-regular fa-heart"></i></button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-magnifying-glass"></i></button>
+                        @foreach ($products as $product)
+                            @php
+                                $onSale = $product->sale_price && $product->sale_price < $product->regular_price;
+                            @endphp
+                            <div
+                                class="flex flex-col md:flex-row gap-6 bg-white border rounded-lg p-4 hover:shadow-lg transition">
+                                <a href="{{ route('shop.product.details', $product->slug) }}"
+                                    class="w-full md:w-1/3 bg-gray-100 rounded overflow-hidden">
+                                    <img src="{{ asset('uploads/products/thumbnails/' . $product->image) }}"
+                                        alt="{{ $product->name }}" class="w-full h-64 object-cover">
+                                </a>
+                                <div class="w-full md:w-2/3 flex flex-col justify-center">
+                                    <h4 class="text-xl font-bold hover:text-primary mb-2">
+                                        <a
+                                            href="{{ route('shop.product.details', $product->slug) }}">{{ $product->name }}</a>
+                                    </h4>
+                                    <p class="mb-4">
+                                        @if ($onSale)
+                                            <span class="text-gray-400 line-through mr-2">Rp
+                                                {{ number_format($product->regular_price, 0, ',', '.') }}</span>
+                                        @endif
+                                        <span class="text-primary font-bold text-lg">Rp
+                                            {{ number_format($onSale ? $product->sale_price : $product->regular_price, 0, ',', '.') }}</span>
+                                    </p>
+                                    <p class="text-gray-600 mb-6 text-sm leading-relaxed">
+                                        {{ \Illuminate\Support\Str::limit(strip_tags((string) $product->short_description), 180) }}
+                                    </p>
+                                    <div class="flex space-x-2">
+                                        <button type="submit" form="wishlist-add-form" name="product_id"
+                                            value="{{ $product->id }}" title="Wishlist"
+                                            class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition">
+                                            <i class="fa-regular fa-heart"></i>
+                                        </button>
+                                        <a href="{{ route('shop.product.details', $product->slug) }}"
+                                            class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition">
+                                            <i class="fa-solid fa-bag-shopping"></i> Lihat Produk
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <div
-                            class="flex flex-col md:flex-row gap-6 bg-white border rounded-lg p-4 hover:shadow-lg transition">
-                            <div class="w-full md:w-1/3 relative bg-gray-100 rounded overflow-hidden">
-                                <a href="details.php"><img src="" alt=""
-                                        class="w-full h-full object-cover"></a>
-                            </div>
-                            <div class="w-full md:w-2/3 flex flex-col justify-center">
-                                <h4 class="text-xl font-bold hover:text-primary mb-2"><a href="details.php">Simple
-                                        Minimal
-                                        Chair</a></h4>
-                                <p class="text-primary font-bold text-lg mb-4">$240.00</p>
-                                <p class="text-gray-600 mb-6 text-sm leading-relaxed">
-                                    Block out the haters with the fresh adidas® Originals Kaval Windbreaker Jacket. Part
-                                    of
-                                    the Kaval Collection. Regular fit is eased, but not sloppy, and perfect for any
-                                    activity.
-                                </p>
-                                <div class="flex space-x-2">
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-regular fa-heart"></i></button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-magnifying-glass"></i></button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div
-                            class="flex flex-col md:flex-row gap-6 bg-white border rounded-lg p-4 hover:shadow-lg transition">
-                            <div class="w-full md:w-1/3 relative bg-gray-100 rounded overflow-hidden">
-                                <a href="details.php"><img src="assets/images/product/product-03.jpg" alt="Product"
-                                        class="w-full h-full object-cover"></a>
-                            </div>
-                            <div class="w-full md:w-2/3 flex flex-col justify-center">
-                                <h4 class="text-xl font-bold hover:text-primary mb-2"><a href="details.php">Pendant
-                                        Chandelier Light</a></h4>
-                                <p class="text-primary font-bold text-lg mb-4">$40.00</p>
-                                <p class="text-gray-600 mb-6 text-sm leading-relaxed">
-                                    Block out the haters with the fresh adidas® Originals Kaval Windbreaker Jacket. Part
-                                    of
-                                    the Kaval Collection. Regular fit is eased, but not sloppy, and perfect for any
-                                    activity.
-                                </p>
-                                <div class="flex space-x-2">
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-regular fa-heart"></i></button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
-                                    <button
-                                        class="px-4 py-2 border rounded hover:bg-primary hover:text-white transition"><i
-                                            class="fa-solid fa-magnifying-glass"></i></button>
-                                </div>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
 
                     <div class="mt-12 flex justify-center">
@@ -459,6 +395,35 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('form-filter');
+
+            // Toggle tampilan grid / list
+            const views = {
+                grid: [document.getElementById('btn-grid'), document.getElementById('product-grid-view')],
+                list: [document.getElementById('btn-list'), document.getElementById('product-list-view')],
+            };
+
+            function showView(name) {
+                Object.entries(views).forEach(([key, [button, panel]]) => {
+                    const active = key === name;
+                    panel.classList.toggle('hidden', !active);
+                    button.classList.toggle('bg-primary', active);
+                    button.classList.toggle('text-white', active);
+                    button.classList.toggle('bg-gray-200', !active);
+                });
+
+                try {
+                    localStorage.setItem('shop-view', name);
+                } catch (error) {}
+            }
+
+            Object.entries(views).forEach(([key, [button]]) => {
+                button.type = 'button'; // jangan ikut mengirim form filter
+                button.addEventListener('click', () => showView(key));
+            });
+
+            try {
+                if (localStorage.getItem('shop-view') === 'list') showView('list');
+            } catch (error) {}
 
             // Auto submit filter checkbox dan sorting
             document.querySelectorAll('.auto-submit, .filter-checkbox').forEach(element => {
@@ -557,5 +522,36 @@
             // Initial state
             updatePriceRange();
         });
+    </script>
+
+    <dialog id="zoom-dialog" class="m-auto p-0 rounded-lg bg-white max-w-3xl w-[92vw] backdrop:bg-black/80">
+        <div class="flex justify-between items-center gap-4 p-3">
+            <p id="zoom-name" class="font-bold"></p>
+            <button type="button" id="zoom-close" aria-label="Tutup" class="text-2xl px-2">&times;</button>
+        </div>
+        <img id="zoom-image" src="" alt="" class="w-full max-h-[80vh] object-contain">
+    </dialog>
+
+    <script>
+        (function() {
+            const dialog = document.getElementById('zoom-dialog');
+            const image = document.getElementById('zoom-image');
+
+            document.querySelectorAll('[data-zoom]').forEach(button => {
+                button.addEventListener('click', event => {
+                    event.preventDefault();
+                    image.src = button.dataset.zoom;
+                    image.alt = button.dataset.name;
+                    document.getElementById('zoom-name').textContent = button.dataset.name;
+                    dialog.showModal();
+                });
+            });
+
+            document.getElementById('zoom-close').addEventListener('click', () => dialog.close());
+            // Klik area gelap untuk menutup; tombol Esc sudah otomatis
+            dialog.addEventListener('click', event => {
+                if (event.target === dialog) dialog.close();
+            });
+        })();
     </script>
 </x-app-layout>

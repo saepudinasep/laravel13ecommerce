@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Models\Category;
+use App\Models\ProductVariant;
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
 {
-
     public function index(Request $request)
     {
         $query = Product::query()
@@ -54,8 +54,15 @@ class ShopController extends Controller
         }
 
         if ($request->filled('category')) {
-            $categoryIds = $request->input('category', []);
-            $categoryIds = Category::whereIn('id', $categoryIds)->orWhereIn('parent_id', $categoryIds)->pluck('id');
+            // Sertakan semua turunan dan produk yang memakai kategori tambahan
+            $categoryIds = $this->withDescendants((array) $request->input('category'));
+            $query->where(fn($q) => $q->whereIn('category_id', $categoryIds)
+                ->orWhereHas('categories', fn($c) => $c->whereIn('categories.id', $categoryIds)));
+        }
+
+        $selectedColors = array_filter((array) $request->input('color'), 'is_string');
+        if ($selectedColors) {
+            $query->whereHas('variants', fn($q) => $q->where('is_active', true)->whereIn('color', $selectedColors));
         }
 
         // Filter By Price
@@ -94,9 +101,43 @@ class ShopController extends Controller
         // Pagination
         $products = $query->paginate($perPage)->withQueryString();
         $brands = Brand::withCount('products')->orderBy('name', 'asc')->get();
-        $categories = Category::withCount('products')->orderBy('name', 'asc')->get();
+        // Jumlah per kategori dihitung dengan aturan yang sama seperti filter
+        $categories = Category::orderBy('name', 'asc')->get()->each(function (Category $category) {
+            $ids = $this->withDescendants([$category->id]);
+            $category->products_count = Product::where('status', true)
+                ->where(fn($q) => $q->whereIn('category_id', $ids)
+                    ->orWhereHas('categories', fn($c) => $c->whereIn('categories.id', $ids)))
+                ->count();
+        });
 
-        return view('shop.index', compact('products', 'brands', 'categories', 'priceCeiling'));
+        // Hanya warna dari varian aktif milik produk aktif
+        $colors = ProductVariant::where('is_active', true)
+            ->whereHas('product', fn($q) => $q->where('status', true))
+            ->whereNotNull('color')->where('color', '!=', '')
+            ->distinct()->orderBy('color')->pluck('color');
+
+        return view('shop.index', compact('products', 'brands', 'categories', 'priceCeiling', 'colors'));
+    }
+
+    /** ID kategori yang dipilih beserta seluruh subkategorinya. */
+    private function withDescendants(array $ids): array
+    {
+        $children = once(fn() => Category::get(['id', 'parent_id'])->groupBy('parent_id'));
+        $queue = array_map('intval', array_filter($ids, 'is_numeric'));
+        $result = [];
+
+        while ($queue) {
+            $id = array_pop($queue);
+            if (isset($result[$id])) {
+                continue;
+            }
+            $result[$id] = $id;
+            foreach ($children->get($id, []) as $child) {
+                $queue[] = $child->id;
+            }
+        }
+
+        return array_values($result);
     }
 
     public function productDetails(string $slug)
