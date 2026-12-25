@@ -66,6 +66,16 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Discount (Rp, percent
+                            only)</label>
+                        <input type="number" name="max_discount" min="1" step="any"
+                            value="{{ old('max_discount', $coupon->max_discount) }}" placeholder="Unlimited"
+                            class="w-full border px-4 py-2 rounded-lg outline-none focus:ring-1 focus:ring-primary">
+                        @error('max_discount')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Total Usage Limit</label>
                         <input type="number" name="usage_limit" min="1"
                             value="{{ old('usage_limit', $coupon->usage_limit) }}" placeholder="Unlimited"

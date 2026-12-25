@@ -32,6 +32,11 @@ class CartPricing
         $value = (int) round((float) $coupon->value * 100);
         $discount = $coupon->type === 'fixed' ? $value : intdiv($subtotalCents * $value + 5000, 10000);
 
+        // Batas potongan hanya berlaku untuk kupon persen
+        if ($coupon->type === 'percent' && $coupon->max_discount !== null) {
+            $discount = min($discount, (int) round((float) $coupon->max_discount * 100));
+        }
+
         return min($subtotalCents, $discount);
     }
 
