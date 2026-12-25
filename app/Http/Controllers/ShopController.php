@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Models\Category;
+use App\Models\ProductVariant;
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
 {
-
     public function index(Request $request)
     {
         $query = Product::query()
@@ -60,6 +60,11 @@ class ShopController extends Controller
                 ->orWhereHas('categories', fn($c) => $c->whereIn('categories.id', $categoryIds)));
         }
 
+        $selectedColors = array_filter((array) $request->input('color'), 'is_string');
+        if ($selectedColors) {
+            $query->whereHas('variants', fn($q) => $q->where('is_active', true)->whereIn('color', $selectedColors));
+        }
+
         // Filter By Price
         $highest = Product::where('status', true)
             ->selectRaw('MAX(COALESCE(NULLIF(sale_price, 0), regular_price)) AS price')
@@ -105,7 +110,13 @@ class ShopController extends Controller
                 ->count();
         });
 
-        return view('shop.index', compact('products', 'brands', 'categories', 'priceCeiling'));
+        // Hanya warna dari varian aktif milik produk aktif
+        $colors = ProductVariant::where('is_active', true)
+            ->whereHas('product', fn($q) => $q->where('status', true))
+            ->whereNotNull('color')->where('color', '!=', '')
+            ->distinct()->orderBy('color')->pluck('color');
+
+        return view('shop.index', compact('products', 'brands', 'categories', 'priceCeiling', 'colors'));
     }
 
     /** ID kategori yang dipilih beserta seluruh subkategorinya. */

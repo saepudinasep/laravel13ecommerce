@@ -49,7 +49,7 @@
 
                 <aside class="w-full lg:w-1/4 order-2 lg:order-1 space-y-8">
 
-                    @if (request()->anyFilled(['search', 'brand', 'category', 'min_price', 'max_price', 'sort_by', 'per_page']))
+                    @if (request()->anyFilled(['search', 'brand', 'category', 'color', 'min_price', 'max_price', 'sort_by', 'per_page']))
                         <div class="flex items-center space-x-2">
                             Filters Applied :
                             <a href="{{ route('shop.index') }}" class="text-sm text-gray-500 hover:text-primary"><i
@@ -157,61 +157,43 @@
                         </button>
                     </div>
 
-                    <div class="bg-gray-50 p-6 rounded-lg border">
-                        <h4 class="font-bold text-lg mb-4">Filter By Color</h4>
-                        <ul class="space-y-3">
-                            <li class="flex items-center">
-                                <input type="checkbox" id="c1" class="hidden peer">
-                                <label for="c1"
-                                    class="flex items-center cursor-pointer hover:text-primary peer-checked:text-primary group">
-                                    <span
-                                        class="w-4 h-4 rounded-full bg-blue-500 mr-3 border border-gray-200 group-hover:shadow-md"></span>
-                                    Blue
-                                </label>
-                            </li>
-                            <li class="flex items-center">
-                                <input type="checkbox" id="c2" class="hidden peer">
-                                <label for="c2"
-                                    class="flex items-center cursor-pointer hover:text-primary peer-checked:text-primary group">
-                                    <span
-                                        class="w-4 h-4 rounded-full bg-green-500 mr-3 border border-gray-200 group-hover:shadow-md"></span>
-                                    Green
-                                </label>
-                            </li>
-                            <li class="flex items-center">
-                                <input type="checkbox" id="c3" class="hidden peer">
-                                <label for="c3"
-                                    class="flex items-center cursor-pointer hover:text-primary peer-checked:text-primary group">
-                                    <span
-                                        class="w-4 h-4 rounded-full bg-gray-500 mr-3 border border-gray-200 group-hover:shadow-md"></span>
-                                    Gray
-                                </label>
-                            </li>
-                            <li class="flex items-center">
-                                <input type="checkbox" id="c4" class="hidden peer">
-                                <label for="c4"
-                                    class="flex items-center cursor-pointer hover:text-primary peer-checked:text-primary group">
-                                    <span
-                                        class="w-4 h-4 rounded-full bg-black mr-3 border border-gray-200 group-hover:shadow-md"></span>
-                                    Black
-                                </label>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-gray-50 p-6 rounded-lg border">
-                        <h4 class="font-bold text-lg mb-4">Tags</h4>
-                        <div class="flex flex-wrap gap-2">
-                            <a href="#"
-                                class="px-3 py-1 bg-white border rounded text-sm hover:bg-primary hover:text-white transition">Clothing</a>
-                            <a href="#"
-                                class="px-3 py-1 bg-white border rounded text-sm hover:bg-primary hover:text-white transition">Furniture</a>
-                            <a href="#"
-                                class="px-3 py-1 bg-white border rounded text-sm hover:bg-primary hover:text-white transition">Lights</a>
-                            <a href="#"
-                                class="px-3 py-1 bg-white border rounded text-sm hover:bg-primary hover:text-white transition">Modern</a>
+                    @if ($colors->isNotEmpty())
+                        @php
+                            $swatches = [
+                                'hitam' => '#000000',
+                                'putih' => '#ffffff',
+                                'merah' => '#ef4444',
+                                'biru' => '#3b82f6',
+                                'navy' => '#1e3a8a',
+                                'hijau' => '#22c55e',
+                                'kuning' => '#facc15',
+                                'abu-abu' => '#6b7280',
+                                'oranye' => '#f97316',
+                                'black' => '#000000',
+                                'white' => '#ffffff',
+                                'red' => '#ef4444',
+                                'blue' => '#3b82f6',
+                                'green' => '#22c55e',
+                                'gray' => '#6b7280',
+                            ];
+                        @endphp
+                        <div class="bg-gray-50 p-6 rounded-lg border">
+                            <h4 class="font-bold text-lg mb-4">Filter By Color</h4>
+                            <ul class="space-y-3">
+                                @foreach ($colors as $color)
+                                    <li>
+                                        <label class="flex items-center cursor-pointer hover:text-primary">
+                                            <input type="checkbox" name="color[]" value="{{ $color }}"
+                                                class="filter-checkbox mr-3" @checked(in_array($color, (array) request('color')))>
+                                            <span class="w-4 h-4 rounded-full mr-2 border border-gray-300"
+                                                style="background-color: {{ $swatches[strtolower($color)] ?? '#d1d5db' }}"></span>
+                                            {{ $color }}
+                                        </label>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
-                    </div>
+                    @endif
 
                 </aside>
 
