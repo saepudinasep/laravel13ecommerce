@@ -26,6 +26,7 @@ class CouponController extends Controller
             'value' => ['required', 'numeric', 'min:0', $request->input('type') === 'percent' ? 'max:100' : 'max:99999999.99'],
             'cart_value' => 'required|numeric|min:0',
             'expiry_date' => 'required|date',
+            'max_discount' => 'nullable|numeric|min:1|max:9999999999',
             'usage_limit' => 'nullable|integer|min:1',
             'usage_per_user' => 'nullable|integer|min:1',
         ]);
@@ -36,6 +37,7 @@ class CouponController extends Controller
         $coupon->value = $request->value;
         $coupon->cart_value = $request->cart_value;
         $coupon->expiry_date = $request->expiry_date;
+        $coupon->max_discount = $request->max_discount;
         $coupon->usage_limit = $request->usage_limit;
         $coupon->usage_per_user = $request->usage_per_user;
         $coupon->save();
@@ -56,6 +58,7 @@ class CouponController extends Controller
             'value' => ['required', 'numeric', 'min:0', $request->input('type') === 'percent' ? 'max:100' : 'max:99999999.99'],
             'cart_value' => 'required|numeric|min:0',
             'expiry_date' => 'required|date',
+            'max_discount' => 'nullable|numeric|min:1|max:9999999999',
             'usage_limit' => 'nullable|integer|min:1',
             'usage_per_user' => 'nullable|integer|min:1',
         ]);
@@ -66,6 +69,7 @@ class CouponController extends Controller
         $coupon->value = $request->value;
         $coupon->cart_value = $request->cart_value;
         $coupon->expiry_date = $request->expiry_date;
+        $coupon->max_discount = $request->max_discount;
         $coupon->usage_limit = $request->usage_limit;
         $coupon->usage_per_user = $request->usage_per_user;
         $coupon->save();

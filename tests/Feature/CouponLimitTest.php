@@ -19,16 +19,28 @@ class CouponLimitTest extends TestCase
     {
         $coupon = new Coupon;
         $coupon->forceFill([
-            'code' => 'HEMAT', 'type' => 'fixed', 'value' => 10, 'cart_value' => 0,
-            'expiry_date' => now()->addDay()->toDateString(), 'usage_per_user' => 1,
+            'code' => 'HEMAT',
+            'type' => 'fixed',
+            'value' => 10,
+            'cart_value' => 0,
+            'expiry_date' => now()->addDay()->toDateString(),
+            'usage_per_user' => 1,
         ])->save();
         $user = User::factory()->create();
 
         $order = new Order;
         $order->forceFill([
-            'reference' => (string) Str::uuid(), 'user_id' => $user->id, 'coupon_code' => 'HEMAT',
-            'shipping_name' => 'A', 'shipping_phone' => '081234567890', 'shipping_address' => 'B',
-            'subtotal' => 100, 'tax' => 0, 'total' => 90, 'status' => 'pending', 'payment_status' => 'unpaid',
+            'reference' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'coupon_code' => 'HEMAT',
+            'shipping_name' => 'A',
+            'shipping_phone' => '081234567890',
+            'shipping_address' => 'B',
+            'subtotal' => 100,
+            'tax' => 0,
+            'total' => 90,
+            'status' => 'pending',
+            'payment_status' => 'unpaid',
         ])->save();
 
         try {
@@ -40,5 +52,20 @@ class CouponLimitTest extends TestCase
 
         $order->forceFill(['status' => 'cancelled'])->save();
         $this->assertSame(1000, app(CartPricing::class)->discount(10000, 'HEMAT', false, $user->id));
+    }
+
+    public function test_percent_discount_is_capped(): void
+    {
+        (new Coupon)->forceFill([
+            'code' => 'DISKON50',
+            'type' => 'percent',
+            'value' => 50,
+            'cart_value' => 0,
+            'expiry_date' => now()->addDay()->toDateString(),
+            'max_discount' => 100,
+        ])->save();
+
+        $this->assertSame(10000, app(CartPricing::class)->discount(100000, 'DISKON50'));
+        $this->assertSame(5000, app(CartPricing::class)->discount(10000, 'DISKON50'));
     }
 }

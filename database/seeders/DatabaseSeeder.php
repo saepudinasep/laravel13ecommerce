@@ -29,10 +29,31 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $category = fn(string $name, ?int $parent = null) => Category::where('name', $name)->first()
+        $category = fn(string $name, ?int $parent = null) => Category::where('slug', Str::slug($name))->orWhere('name', $name)->first()
             ?? Category::forceCreate(['name' => $name, 'slug' => Str::slug($name), 'parent_id' => $parent]);
 
         $root = $category('Sports & Outdoor')->id;
+
+        $groups = [
+            'Sports Equipment' => ['Football', 'Basketball', 'Badminton', 'Volleyball'],
+            'Cycling' => ['Mountain Bike', 'Road Bike', 'Cycling Accessories'],
+            'Fitness & Gym' => ['Dumbbells', 'Treadmill', 'Resistance Bands', 'Yoga'],
+            'Camping & Hiking' => ['Tent', 'Backpack', 'Sleeping Bag', 'Hiking Accessories'],
+            'Sportswear' => ['Jersey', 'Running Shoes', 'Training Apparel'],
+        ];
+
+        foreach ($groups as $group => $children) {
+            $parent = $category($group, $root)->id;
+            foreach ($children as $child) {
+                $category($child, $parent);
+            }
+        }
+
+        foreach (['Adidas', 'Puma', 'Nike', 'Decathlon', 'Eiger', 'The North Face', 'Under Armour', 'New Balance', 'Garmin'] as $brandName) {
+            if (! Brand::where('slug', Str::slug($brandName))->exists()) {
+                Brand::forceCreate(['name' => $brandName, 'slug' => Str::slug($brandName)]);
+            }
+        }
 
         // [nama, kategori, brand, sku, harga, diskon, berat, ukuran]
         $products = [
