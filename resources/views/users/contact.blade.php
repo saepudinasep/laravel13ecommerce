@@ -29,7 +29,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-gray-800">Phone</h4>
-                                    <p class="text-sm text-gray-500">{{ config('shop.contact.phone') }}</p>
+                                    <p class="text-sm text-gray-500">Not available</p>
                                 </div>
                             </div>
 
@@ -40,7 +40,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-gray-800">Email</h4>
-                                    <p class="text-sm text-gray-500">{{ config('shop.contact.email') }}</p>
+                                    <p class="text-sm text-gray-500">Not available</p>
                                 </div>
                             </div>
 
@@ -51,24 +51,19 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-gray-800">Address</h4>
-                                    <p class="text-sm text-gray-500">{{ config('shop.contact.address') }}</p>
+                                    <p class="text-sm text-gray-500">Not available</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="flex space-x-4 mt-8" aria-hidden="true">
-                            <span class="w-10 h-10 flex items-center justify-center border rounded"><i
-                                    class="fa-brands fa-twitter"></i></span>
-                            <span class="w-10 h-10 flex items-center justify-center border rounded"><i
-                                    class="fa-brands fa-facebook-f"></i></span>
-                            <span class="w-10 h-10 flex items-center justify-center border rounded"><i
-                                    class="fa-brands fa-instagram"></i></span>
+                        <div class="flex space-x-4 mt-8">
+                            @foreach (['fa-github' => ['GitHub', 'https://github.com/saepudinasep/laravel13ecommerce'], 'fa-instagram' => ['Instagram', 'https://www.instagram.com/wctv']] as $icon => [$label, $url])
+                                <a href="{{ $url }}" target="_blank" rel="noopener"
+                                    aria-label="{{ $label }}"
+                                    class="w-10 h-10 flex items-center justify-center border rounded hover:bg-primary hover:text-white"><i
+                                        class="fa-brands {{ $icon }}"></i></a>
+                            @endforeach
                         </div>
-                    </div>
-
-                    <div class="hidden lg:block mt-6">
-                        <img src="{{ asset('assets/images/contact-info.png') }}" alt="Contact"
-                            class="w-full rounded shadow-sm" />
                     </div>
                 </div>
 

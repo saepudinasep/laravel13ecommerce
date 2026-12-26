@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Notifications\ContactReceived;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
 
 class ContactController extends Controller
@@ -32,7 +34,13 @@ class ContactController extends Controller
         $message->message = $validated['message'];
         $message->save();
 
-        return redirect()->route('contact.index')->with('success', 'Your message has been received.');
+        // Teruskan ke email toko lewat antrean
+        if ($email = config('shop.contact.email')) {
+            Notification::route('mail', $email)->notify(new ContactReceived($message));
+        }
+
+        return redirect()->route('contact.index')->with('success', 'Your message has been received.')
+            ->with('toast', 'Pesan berhasil dikirim. Terima kasih!');
     }
 
     public function messages(): View
