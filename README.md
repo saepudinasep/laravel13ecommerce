@@ -50,9 +50,11 @@ Demo lokal tersedia di [http://127.0.0.1:8000](http://127.0.0.1:8000) setelah ap
 
 **Pembeli**
 
-- Katalog dengan filter kategori, brand, dan harga, serta varian ukuran dan warna.
+- Katalog dengan filter kategori, brand, warna, dan harga, tampilan grid atau list, serta perbesar gambar.
+- Varian ukuran dan warna, dengan galeri foto produk berbentuk slide.
 - Cart dan wishlist tersimpan per akun.
-- Kupon diskon, ongkos kirim RajaOngkir (JNE), dan pembayaran Midtrans.
+- Kupon dengan jadwal, batas pemakaian, dan maksimal diskon.
+- Ongkos kirim RajaOngkir (JNE) dan pembayaran Midtrans.
 - Riwayat pesanan, nomor resi, dan email status pesanan.
 - Review dengan rating dan foto untuk pesanan yang sudah diterima.
 
@@ -60,35 +62,43 @@ Demo lokal tersedia di [http://127.0.0.1:8000](http://127.0.0.1:8000) setelah ap
 
 - Pengelolaan produk, varian, kategori, brand, pesanan (termasuk order manual), dan review.
 - Riwayat pergerakan stok dan riwayat pembayaran.
+- Pencarian global dan notifikasi pesanan, stok menipis, pesan, serta review.
 - Khusus admin: kupon, banner, pelanggan, laporan penjualan (CSV), dan pengaturan toko.
 
 **Otomatisasi**
 
 - Pesanan yang tidak dibayar dibatalkan setelah 24 jam dan stoknya dikembalikan.
-- Email dikirim lewat antrean.
+- Email status pesanan dan pesan kontak dikirim lewat antrean.
+
+**Antarmuka**
+
+- Tampilan responsif, konfirmasi logout, indikator loading, dan notifikasi toast.
 
 ## Halaman dan route
 
-| Route                                                   | Fitur                                              | Akses           |
-| ------------------------------------------------------- | -------------------------------------------------- | --------------- |
-| `/`                                                     | Banner, kategori, dan produk pilihan.              | Publik          |
-| `/shop`                                                 | Katalog dan filter.                                | Publik          |
-| `/shop/{slug}`                                          | Detail produk, varian, dan review.                 | Publik          |
-| `/cart`                                                 | Keranjang, kupon, dan ongkir.                      | Publik          |
-| `/wishlist`                                             | Produk favorit.                                    | Publik          |
-| `/contact`                                              | Formulir kontak.                                   | Publik          |
-| `/checkout`                                             | Alamat dan pembuatan pesanan.                      | Login           |
-| `/orders`, `/orders/{order}`                            | Riwayat, pembayaran, dan resi.                     | Pemilik pesanan |
-| `/users`                                                | Akun dan alamat.                                   | Login           |
-| `/admin`                                                | Dashboard.                                         | Admin           |
-| `/admin/products`, `/admin/categories`, `/admin/brands` | Katalog.                                           | Admin, staff    |
-| `/admin/orders`                                         | Pesanan dan pengiriman.                            | Admin, staff    |
-| `/admin/stock-movements`                                | Riwayat stok.                                      | Admin, staff    |
-| `/admin/reviews`, `/admin/contact-messages`             | Review dan pesan masuk.                            | Admin, staff    |
-| `/admin/coupons`, `/admin/banners`                      | Promosi.                                           | Admin           |
-| `/admin/customers`                                      | Pelanggan.                                         | Admin           |
-| `/admin/reports`                                        | Laporan penjualan.                                 | Admin           |
-| `/admin/setting`                                        | Profil (admin, staff) dan pengaturan toko (admin). | Admin, staff    |
+| Route                                                   | Fitur                                                | Akses           |
+| ------------------------------------------------------- | ---------------------------------------------------- | --------------- |
+| `/`                                                     | Banner, kategori, dan produk pilihan.                | Publik          |
+| `/shop`                                                 | Katalog dan filter.                                  | Publik          |
+| `/shop/{slug}`                                          | Detail produk, varian, dan review.                   | Publik          |
+| `/cart`                                                 | Keranjang, kupon, dan ongkir.                        | Publik          |
+| `/wishlist`                                             | Produk favorit.                                      | Publik          |
+| `/contact`                                              | Formulir kontak.                                     | Publik          |
+| `/about`, `/how-to-shop`, `/faq`                        | Halaman informasi.                                   | Publik          |
+| `/dashboard`                                            | Mengarahkan sesuai role setelah login.               | Login           |
+| `/checkout`                                             | Alamat dan pembuatan pesanan.                        | Login           |
+| `/orders`, `/orders/{order}`                            | Riwayat, pembayaran, dan resi.                       | Pemilik pesanan |
+| `/users`                                                | Akun dan alamat.                                     | Login           |
+| `/admin`                                                | Dashboard.                                           | Admin           |
+| `/admin/search`                                         | Pencarian global (data pelanggan hanya untuk admin). | Admin, staff    |
+| `/admin/products`, `/admin/categories`, `/admin/brands` | Katalog.                                             | Admin, staff    |
+| `/admin/orders`                                         | Pesanan dan pengiriman.                              | Admin, staff    |
+| `/admin/stock-movements`                                | Riwayat stok.                                        | Admin, staff    |
+| `/admin/reviews`, `/admin/contact-messages`             | Review dan pesan masuk.                              | Admin, staff    |
+| `/admin/coupons`, `/admin/banners`                      | Promosi.                                             | Admin           |
+| `/admin/customers`                                      | Pelanggan.                                           | Admin           |
+| `/admin/reports`                                        | Laporan penjualan.                                   | Admin           |
+| `/admin/setting`                                        | Profil (admin, staff) dan pengaturan toko (admin).   | Admin, staff    |
 
 ## Teknologi
 
@@ -149,13 +159,15 @@ php artisan key:generate
 | `MAIL_*`                                                          | SMTP. Gunakan `MAIL_MAILER=log` untuk pengujian lokal.   |
 | `DEMO_PASSWORD`                                                   | Opsional, password akun demo.                            |
 
+Alamat, nomor telepon, email toko, dan batas waktu pembayaran diatur di [`config/shop.php`](config/shop.php). Email toko juga menerima pemberitahuan pesan kontak.
+
 Jangan commit file `.env`.
 
 ### 3. Siapkan database
 
 ```bash
 php artisan migrate
-php artisan db:seed --class=DatabaseSeeder
+php artisan db:seed --class=DemoSeeder
 ```
 
 Seeder membuat brand, kategori, produk contoh, serta akun `admin@demo.test` dan `staff@demo.test`. Jika `DEMO_PASSWORD` kosong, password acak ditampilkan di terminal saat akun dibuat. Foto produk dan banner diunggah lewat panel admin.

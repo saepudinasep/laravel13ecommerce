@@ -29,7 +29,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-gray-800">Phone</h4>
-                                    <p class="text-sm text-gray-500">Not available</p>
+                                    <p class="text-sm text-gray-500">{{ config('shop.contact.phone') }}</p>
                                 </div>
                             </div>
 
@@ -40,7 +40,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-gray-800">Email</h4>
-                                    <p class="text-sm text-gray-500">Not available</p>
+                                    <p class="text-sm text-gray-500">{{ config('shop.contact.email') }}</p>
                                 </div>
                             </div>
 
@@ -51,7 +51,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-gray-800">Address</h4>
-                                    <p class="text-sm text-gray-500">Not available</p>
+                                    <p class="text-sm text-gray-500">{{ config('shop.contact.address') }}</p>
                                 </div>
                             </div>
                         </div>

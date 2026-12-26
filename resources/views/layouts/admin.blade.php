@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    {{-- <title>{{ config('app.name', 'Laravel') }}</title> --}}
+    @include('partials.page-title')
 
     <link href="{{ asset('favicon.ico') }}" rel="shortcut icon" type="image/x-icon" />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -77,7 +78,7 @@
                     <a href="{{ route('admin.categories') }}"
                         class="nav-link flex items-center gap-3 px-4 py-2.5 text-gray-100 hover:text-white hover:bg-gray-800 rounded-lg transition">
                         <i class="fa-solid fa-layer-group w-5 text-center"></i>
-                        <span class="font-medium">Categories</span>
+                        <span>Categories</span>
                     </a>
 
                     <a href="{{ route('admin.brands') }}"
@@ -234,24 +235,25 @@
         overlay.addEventListener('click', toggleSidebar);
 
         document.addEventListener("DOMContentLoaded", function() {
-            // 1. Get the current URL filename
-            const currentLocation = window.location.pathname.split("/").pop();
+            const path = window.location.pathname.replace(/\/$/, '');
 
-            // 2. Select all navigation links
-            const menuLinks = document.querySelectorAll(".nav-link");
+            // Halaman tambah dan edit memakai path yang berbeda dari daftarnya
+            const sections = {
+                '/admin/products': /^\/admin\/product/,
+                '/admin/categories': /^\/admin\/categor/,
+                '/admin/brands': /^\/admin\/brand/,
+                '/admin/coupons': /^\/admin\/coupon/,
+            };
 
-            menuLinks.forEach(link => {
-                // 3. Check if link's href matches the current location
-                const linkHref = link.getAttribute("href");
+            document.querySelectorAll('#sidebar nav .nav-link').forEach(link => {
+                const target = new URL(link.href).pathname.replace(/\/$/, '');
+                const active = sections[target] ?
+                    sections[target].test(path) :
+                    path === target || (target !== '/admin' && path.startsWith(target + '/'));
 
-                if (linkHref === currentLocation) {
-                    // 4. Apply Active Tailwind Classes
-                    link.classList.add("bg-primary", "text-white", "shadow-md");
-                    link.classList.remove("hover:bg-sky-700");
-
-                    // 5. Optionally bold the text
-                    const span = link.querySelector("span");
-                    if (span) span.classList.add("font-medium");
+                if (active) {
+                    link.classList.add('bg-primary', 'shadow-md', 'font-medium');
+                    link.setAttribute('aria-current', 'page');
                 }
             });
         });

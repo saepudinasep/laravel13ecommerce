@@ -154,4 +154,20 @@ class CheckoutController extends Controller
 
         return redirect()->route('orders.show', $order);
     }
+
+    public function received(Request $request, Order $order)
+    {
+        abort_unless($order->user_id === $request->user()->id, 403);
+
+        DB::transaction(function () use ($order) {
+            $fresh = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            abort_unless($fresh->status === 'shipped', 409, 'Order is not being shipped.');
+
+            $fresh->status = 'delivered';
+            $fresh->delivered_at = now();
+            $fresh->save();
+        });
+
+        return back()->with('toast', 'Terima kasih, pesanan sudah diterima.');
+    }
 }

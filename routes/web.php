@@ -98,6 +98,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders', [CheckoutController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [CheckoutController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/pay', [CheckoutController::class, 'pay'])->name('orders.pay');
+    Route::post('/orders/{order}/received', [CheckoutController::class, 'received'])->name('orders.received');
     Route::post('/products/{product:id}/reviews', [ReviewController::class, 'store'])
         ->middleware('throttle:10,1')->name('reviews.store');
 });

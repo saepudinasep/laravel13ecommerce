@@ -58,6 +58,29 @@
                                 </li>
                             @endforeach
                         </ol>
+                        @if ($order->status === 'shipped' && $order->user_id === auth()->id())
+                            <form id="received-form" method="POST" action="{{ route('orders.received', $order) }}"
+                                class="mb-8">
+                                @csrf
+                                <button class="bg-primary text-white px-6 py-3 rounded">
+                                    <i class="fa-solid fa-box-open mr-1"></i> Pesanan Diterima
+                                </button>
+                            </form>
+                            <script>
+                                document.getElementById('received-form').addEventListener('submit', function(event) {
+                                    event.preventDefault();
+                                    const form = this;
+                                    Swal.fire({
+                                        title: 'Barang sudah diterima?',
+                                        text: 'Status tidak bisa dikembalikan.',
+                                        icon: 'question',
+                                        showCancelButton: true,
+                                        confirmButtonText: 'Sudah diterima',
+                                        cancelButtonText: 'Belum',
+                                    }).then(result => result.isConfirmed && form.submit());
+                                });
+                            </script>
+                        @endif
                         @if ($order->tracking_number)
                             <p class="mt-4">No. resi {{ $order->shipping_service }}:
                                 <strong class="select-all">{{ $order->tracking_number }}</strong>
@@ -65,6 +88,9 @@
                         @endif
                     </div>
                 @endif
+
+
+
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left mb-10">
                     <div class="bg-white p-6 rounded border">
@@ -76,12 +102,14 @@
                                     {{ number_format($order->subtotal, 2, ',', '.') }}</span></li>
                             @if ($order->coupon_code)
                                 <li class="flex justify-between"><span>Discount ({{ $order->coupon_code }}):</span>
-                                    <span>- Rp {{ number_format($order->discount, 2, ',', '.') }}</span></li>
+                                    <span>- Rp {{ number_format($order->discount, 2, ',', '.') }}</span>
+                                </li>
                             @endif
                             <li class="flex justify-between"><span>Tax (including rounding):</span> <span>Rp
                                     {{ number_format($order->tax, 2, ',', '.') }}</span></li>
                             <li class="flex justify-between"><span>Shipping {{ $order->shipping_service }}:</span>
-                                <span>Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</span></li>
+                                <span>Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</span>
+                            </li>
                             <li class="flex justify-between"><span>Total:</span> <span
                                     class="font-medium text-primary">Rp
                                     {{ number_format($order->total, 0, ',', '.') }}</span></li>
