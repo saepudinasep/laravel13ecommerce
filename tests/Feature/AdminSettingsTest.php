@@ -119,7 +119,7 @@ class AdminSettingsTest extends TestCase
             'order_notification_email' => 'orders@example.test',
         ])->assertRedirect(route('admin.settings', ['tab' => 'store']))->assertSessionHasNoErrors();
         $this->assertDatabaseHas('store_settings', ['id' => 1, 'name' => 'My Store', 'is_online' => 1, 'order_notification_email' => 'orders@example.test']);
-        $this->get(route('contact.index'))->assertOk()->assertSee('<title>My Store</title>', false)->assertSee('My Store All rights reserved.');
+        $this->get(route('contact.index'))->assertOk()->assertSee('<title>Contact - My Store</title>', false)->assertSee('My Store All rights reserved.');
         $this->get(route('admin.settings', ['tab' => 'store']))->assertSee('IDR (Rp)')->assertSeeSquished('order email notifications are not active.');
         Mail::assertNothingSent();
     }

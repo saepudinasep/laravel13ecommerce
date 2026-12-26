@@ -56,7 +56,10 @@ class MidtransService
 
     public function verifySignature(array $notification): bool
     {
-        $signature = hash('sha512', $notification['order_id'] . $notification['status_code'] . $notification['gross_amount'] . $this->serverKey());
+        // Notifikasi ditandatangani dengan Signature Secret Key, bukan Server Key
+        $key = config('services.midtrans.signature_key') ?: $this->serverKey();
+
+        $signature = hash('sha512', $notification['order_id'] . $notification['status_code'] . $notification['gross_amount'] . $key);
 
         return hash_equals($signature, $notification['signature_key']);
     }
