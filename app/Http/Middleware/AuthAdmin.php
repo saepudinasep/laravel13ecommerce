@@ -11,6 +11,7 @@ class AuthAdmin
 {
     /** Halaman yang boleh dibuka staff. Selain ini khusus admin. */
     private const STAFF_PATHS = [
+        'admin/search',
         'admin/brand*',
         'admin/categories',
         'admin/category-*',
