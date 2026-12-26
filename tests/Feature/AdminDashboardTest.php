@@ -110,9 +110,9 @@ class AdminDashboardTest extends TestCase
             ->assertSee('Rp 90.000')->assertSeeSquished('+100.0% vs last month')->assertSeeSquished('-50.0% vs last month')
             ->assertSeeSquished('1 New this month')->assertSee('Saved product')->assertSee('+1 more')
             ->assertSee('Delivered')->assertSee('Processing')
-            ->assertSee(route('admin.orders.show', $newest))->assertSee(route('admin.orders'))
-            ->assertDontSee(route('admin.orders.show', $oldest));
+            ->assertSee(route('admin.orders.show', $newest))->assertSee(route('admin.orders'));
         $this->assertCount(5, $response->viewData('recentOrders'));
+        $this->assertNotContains($oldest->id, $response->viewData('recentOrders')->pluck('id'));
         $this->assertSame($newest->id, $response->viewData('recentOrders')->first()->id);
     }
 

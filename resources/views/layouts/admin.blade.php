@@ -175,16 +175,15 @@
                     <i class="fa-solid fa-bars text-2xl"></i>
                 </button>
 
-                <div class="hidden md:flex items-center bg-gray-100 rounded-lg px-3 py-2 w-96">
-                    <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
-                    <input type="text" placeholder="Search categories..."
-                        class="bg-transparent border-none outline-none ml-2 text-sm w-full text-gray-600">
+                <div class="hidden md:block w-96">
+                    @include('partials.admin-search')
                 </div>
+                <a href="{{ route('admin.search') }}" class="md:hidden text-gray-500" aria-label="Search">
+                    <i class="fa-solid fa-magnifying-glass text-xl"></i>
+                </a>
 
                 <div class="flex items-center gap-6">
-                    <button class="relative text-gray-500 hover:text-primary transition">
-                        <i class="fa-regular fa-bell text-xl"></i>
-                    </button>
+                    @include('partials.admin-notifications')
                     <div class="flex items-center gap-3">
                         <div class="text-right hidden sm:block">
                             <p class="text-sm font-bold text-gray-700">{{ auth()->user()->name }}</p>

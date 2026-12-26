@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserAddressController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminSearchController;
 use App\Http\Controllers\AdminSettingsController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\CouponController;
@@ -173,6 +174,8 @@ Route::middleware([AuthAdmin::class])->group(function () {
     Route::put('/admin/setting/profile', [AdminSettingsController::class, 'updateProfile'])->name('admin.settings.profile');
     Route::get('/admin/setting/avatar', [AdminSettingsController::class, 'avatar'])->name('admin.settings.avatar');
     Route::put('/admin/setting/store', [AdminSettingsController::class, 'updateStore'])->name('admin.settings.store');
+
+    Route::get('/admin/search', AdminSearchController::class)->name('admin.search');
 });
 
 require __DIR__ . '/auth.php';
