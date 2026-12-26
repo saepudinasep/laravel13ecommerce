@@ -47,7 +47,7 @@
         <form id="form-filter" method="GET" action="{{ route('shop.index') }}" class="">
             <div class="flex flex-col lg:flex-row gap-8">
 
-                <aside class="w-full lg:w-1/4 order-2 lg:order-1 space-y-8">
+                <aside id="shop-filters" class="hidden lg:block w-full lg:w-1/4 order-1 space-y-8">
 
                     @if (request()->anyFilled(['search', 'brand', 'category', 'color', 'min_price', 'max_price', 'sort_by', 'per_page']))
                         <div class="flex items-center space-x-2">
@@ -197,18 +197,23 @@
 
                 </aside>
 
-                <div class="w-full lg:w-3/4 order-1 lg:order-2">
+                <div class="w-full lg:w-3/4 min-w-0 order-2">
 
                     <div
-                        class="flex flex-col sm:flex-row justify-between items-center bg-white border p-4 rounded mb-8 shadow-sm">
-                        <p class="text-sm mb-4 sm:mb-0">
+                        class="flex flex-col xl:flex-row justify-between items-center gap-3 bg-white border p-3 sm:p-4 rounded mb-6 shadow-sm">
+                        <p class="text-sm">
                             Showing <span class="font-bold text-primary">{{ $products->firstItem() ?? 0 }} -
                                 {{ $products->lastItem() ?? 0 }}</span> of <span
                                 class="font-bold">{{ $products->total() ?? 0 }}</span>
                             Results
                         </p>
 
-                        <div class="flex items-center space-x-6">
+                        <div class="flex flex-wrap items-center justify-between xl:justify-end gap-3 w-full xl:w-auto">
+                            <button type="button" id="btn-filter" aria-controls="shop-filters"
+                                aria-expanded="false"
+                                class="lg:hidden flex items-center gap-2 border rounded-lg px-4 py-2 text-sm font-medium">
+                                <i class="fa-solid fa-sliders"></i> Filter
+                            </button>
                             <div class="flex space-x-2">
                                 <button id="btn-grid"
                                     class="w-8 h-8 flex items-center justify-center rounded bg-primary text-white transition">
@@ -220,10 +225,10 @@
                                 </button>
                             </div>
 
-                            <div class="flex items-center">
-                                <span class="mr-2 text-sm font-medium">Sort By:</span>
+                            <div class="flex items-center w-full sm:w-auto order-last sm:order-none">
+                                <span class="mr-2 text-sm font-medium whitespace-nowrap">Sort By:</span>
                                 <select name="sort_by"
-                                    class="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary auto-submit">
+                                    class="flex-1 min-w-0 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary auto-submit">
 
                                     <option value="newest"
                                         {{ request('sort_by', 'newest') == 'newest' ? 'selected' : '' }}>
@@ -247,7 +252,7 @@
                             </div>
 
                             <div class="flex items-center">
-                                <span class="mr-2 text-sm font-medium">View:</span>
+                                <span class="mr-2 text-sm font-medium hidden sm:inline">View:</span>
                                 <select name="per_page"
                                     class="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary auto-submit">
 
@@ -271,17 +276,17 @@
                         </div>
                     </div>
 
-                    <div id="product-grid-view" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div id="product-grid-view" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-8">
                         @foreach ($products as $product)
                             <div class="group">
                                 <div class="relative overflow-hidden bg-gray-100 rounded-lg mb-4">
                                     <a href="{{ route('shop.product.details', $product->slug) }}">
                                         <img src="{{ asset('uploads/products/thumbnails/' . $product->image) }}"
                                             alt="{{ $product->name }}"
-                                            class="w-full h-[300px] object-cover transition duration-500 group-hover:scale-105" />
+                                            class="w-full h-44 sm:h-[300px] object-cover transition duration-500 group-hover:scale-105" />
                                     </a>
                                     <div
-                                        class="absolute bottom-4 left-0 right-0 flex justify-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                        class="absolute bottom-2 sm:bottom-4 left-0 right-0 flex justify-center space-x-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300">
                                         @php
                                             $isInWishlist = Cart::instance('wishlist')
                                                 ->content()
@@ -291,7 +296,7 @@
                                         <button type="submit" form="wishlist-add-form" name="product_id"
                                             value="{{ $product->id }}"
                                             title="{{ $isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' }}"
-                                            class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
+                                            class="w-8 h-8 sm:w-10 sm:h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
 
                                             @if ($isInWishlist)
                                                 <i class="fa-solid fa-heart text-red-500"></i>
@@ -302,33 +307,33 @@
                                         </button>
                                         <a href="{{ route('shop.product.details', $product->slug) }}"
                                             title="Pilih dan beli"
-                                            class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
+                                            class="w-8 h-8 sm:w-10 sm:h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
                                             <i class="fa-solid fa-bag-shopping"></i>
                                         </a>
                                         <button type="button" title="Perbesar gambar"
                                             aria-label="Perbesar {{ $product->name }}"
                                             data-zoom="{{ asset('uploads/products/' . $product->image) }}"
                                             data-name="{{ $product->name }}"
-                                            class="w-10 h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
+                                            class="w-8 h-8 sm:w-10 sm:h-10 bg-white rounded-full shadow hover:bg-primary hover:text-white flex items-center justify-center transition">
                                             <i class="fa-solid fa-magnifying-glass"></i>
                                         </button>
                                     </div>
                                 </div>
                                 <div class="text-center">
-                                    <h4 class="text-lg font-medium hover:text-primary"><a
+                                    <h4 class="text-sm sm:text-lg font-medium hover:text-primary"><a
                                             href="{{ route('shop.product.details', $product->slug) }}">{{ $product->name }}</a>
                                     </h4>
                                     <p class="text-primary font-bold mt-1">
                                     <div class="mb-4">
-                                        <div class="flex items-center space-x-4 mb-2">
+                                        <div class="flex flex-wrap items-center justify-center gap-x-3 mb-2">
                                             @if ($product->sale_price && $product->sale_price < $product->regular_price)
-                                                <span class="text-xl text-gray-400 line-through">
-                                                    Rp {{ number_format($product->regular_price, 2, ',', '.') }}
+                                                <span class="text-xs sm:text-xl text-gray-400 line-through">
+                                                    Rp {{ number_format($product->regular_price, 0, ',', '.') }}
                                                 </span>
                                             @endif
-                                            <span class="text-2xl text-primary font-bold">
+                                            <span class="text-sm sm:text-2xl text-primary font-bold">
                                                 Rp
-                                                {{ $product->sale_price ? number_format($product->sale_price, 2, ',', '.') : number_format($product->regular_price, 2, ',', '.') }}
+                                                {{ $product->sale_price ? number_format($product->sale_price, 0, ',', '.') : number_format($product->regular_price, 0, ',', '.') }}
                                             </span>
                                         </div>
                                     </div>
@@ -395,6 +400,25 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('form-filter');
+
+            // Buka-tutup filter di HP; tetap terbuka setelah filter diterapkan
+            const filterButton = document.getElementById('btn-filter');
+            const filterPanel = document.getElementById('shop-filters');
+
+            function showFilters(open) {
+                filterPanel.classList.toggle('hidden', !open);
+                filterButton.setAttribute('aria-expanded', open);
+
+                try {
+                    sessionStorage.setItem('shop-filters', open ? '1' : '0');
+                } catch (error) {}
+            }
+
+            filterButton.addEventListener('click', () => showFilters(filterPanel.classList.contains('hidden')));
+
+            try {
+                if (sessionStorage.getItem('shop-filters') === '1') showFilters(true);
+            } catch (error) {}
 
             // Toggle tampilan grid / list
             const views = {
@@ -524,7 +548,7 @@
         });
     </script>
 
-    <dialog id="zoom-dialog" class="m-auto p-0 rounded-lg bg-white max-w-3xl w-[92vw] backdrop:bg-black/80">
+    <dialog id="zoom-dialog" class="p-0 rounded-lg bg-white max-w-3xl w-[92vw] backdrop:bg-black/80">
         <div class="flex justify-between items-center gap-4 p-3">
             <p id="zoom-name" class="font-bold"></p>
             <button type="button" id="zoom-close" aria-label="Tutup" class="text-2xl px-2">&times;</button>

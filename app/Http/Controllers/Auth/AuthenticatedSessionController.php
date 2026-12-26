@@ -28,7 +28,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home.index', absolute: false));
+        // put (bukan flash) supaya tetap ada setelah redirect /dashboard
+        $request->session()->put('toast', 'Login berhasil. Selamat datang, ' . $request->user()->name . '!');
+
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 
     /**
@@ -42,6 +45,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/')->with('toast', 'Anda berhasil logout.');
     }
 }

@@ -212,6 +212,8 @@
         </div>
     </div>
 
+    @include('partials.ui-feedback')
+
     <script>
         // Sidebar Toggle
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');

@@ -23,12 +23,16 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
 use App\Models\InventoryMovement;
+use Illuminate\Support\Facades\Auth;
 
 // Route::get('/', function () {
 //     return view('welcome');
 // });
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
+Route::view('/about', 'pages.about')->name('pages.about');
+Route::view('/how-to-shop', 'pages.how-to-shop')->name('pages.how-to-shop');
+Route::view('/faq', 'pages.faq')->name('pages.faq');
 Route::get('/shop/{slug}', [ShopController::class, 'productDetails'])->name('shop.product.details');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
@@ -74,7 +78,11 @@ Route::controller(WishlistController::class)->group(function () {
 });
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return redirect()->route(match (Auth::user()->utype) {
+        'ADM' => 'admin.index',
+        'STF' => 'admin.orders',
+        default => 'users.index',
+    });
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

@@ -29,7 +29,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-gray-800">Phone</h4>
-                                    <p class="text-sm text-gray-500">Not available</p>
+                                    <p class="text-sm text-gray-500">{{ config('shop.contact.phone') }}</p>
                                 </div>
                             </div>
 
@@ -40,7 +40,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-gray-800">Email</h4>
-                                    <p class="text-sm text-gray-500">Not available</p>
+                                    <p class="text-sm text-gray-500">{{ config('shop.contact.email') }}</p>
                                 </div>
                             </div>
 
@@ -51,20 +51,24 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-gray-800">Address</h4>
-                                    <p class="text-sm text-gray-500">Not available</p>
+                                    <p class="text-sm text-gray-500">{{ config('shop.contact.address') }}</p>
                                 </div>
                             </div>
                         </div>
 
                         <div class="flex space-x-4 mt-8" aria-hidden="true">
-                            <span class="w-10 h-10 flex items-center justify-center border rounded"><i class="fa-brands fa-twitter"></i></span>
-                            <span class="w-10 h-10 flex items-center justify-center border rounded"><i class="fa-brands fa-facebook-f"></i></span>
-                            <span class="w-10 h-10 flex items-center justify-center border rounded"><i class="fa-brands fa-instagram"></i></span>
+                            <span class="w-10 h-10 flex items-center justify-center border rounded"><i
+                                    class="fa-brands fa-twitter"></i></span>
+                            <span class="w-10 h-10 flex items-center justify-center border rounded"><i
+                                    class="fa-brands fa-facebook-f"></i></span>
+                            <span class="w-10 h-10 flex items-center justify-center border rounded"><i
+                                    class="fa-brands fa-instagram"></i></span>
                         </div>
                     </div>
 
                     <div class="hidden lg:block mt-6">
-                        <img src="{{ asset('assets/images/contact-info.png') }}" alt="Contact" class="w-full rounded shadow-sm" />
+                        <img src="{{ asset('assets/images/contact-info.png') }}" alt="Contact"
+                            class="w-full rounded shadow-sm" />
                     </div>
                 </div>
 
@@ -72,43 +76,63 @@
                     <div class="bg-gray-50 p-8 rounded border h-full">
                         <h2 class="text-2xl font-bold mb-6">Get In Touch</h2>
                         @if (session('success'))
-                            <div class="mb-6 p-4 bg-green-100 text-green-700 rounded" role="status">{{ session('success') }}</div>
+                            <div class="mb-6 p-4 bg-green-100 text-green-700 rounded" role="status">
+                                {{ session('success') }}</div>
                         @endif
                         <form id="contact-form" method="POST" action="{{ route('contact.store') }}" class="space-y-6">
                             @csrf
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <label for="contact-name" class="sr-only">Name</label>
-                                    <input id="contact-name" type="text" name="name" value="{{ old('name', auth()->user()?->name) }}" placeholder="Name*" maxlength="255"
-                                        class="w-full border p-3 rounded focus:outline-none focus:border-primary bg-white" required />
-                                    @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                                    <input id="contact-name" type="text" name="name"
+                                        value="{{ old('name', auth()->user()?->name) }}" placeholder="Name*"
+                                        maxlength="255"
+                                        class="w-full border p-3 rounded focus:outline-none focus:border-primary bg-white"
+                                        required />
+                                    @error('name')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
                                 <div>
                                     <label for="contact-email" class="sr-only">Email</label>
-                                    <input id="contact-email" type="email" name="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="Email*" maxlength="255"
-                                        class="w-full border p-3 rounded focus:outline-none focus:border-primary bg-white" required />
-                                    @error('email') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                                    <input id="contact-email" type="email" name="email"
+                                        value="{{ old('email', auth()->user()?->email) }}" placeholder="Email*"
+                                        maxlength="255"
+                                        class="w-full border p-3 rounded focus:outline-none focus:border-primary bg-white"
+                                        required />
+                                    @error('email')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <label for="contact-subject" class="sr-only">Subject</label>
-                                    <input id="contact-subject" type="text" name="subject" value="{{ old('subject') }}" placeholder="Subject" maxlength="255"
+                                    <input id="contact-subject" type="text" name="subject"
+                                        value="{{ old('subject') }}" placeholder="Subject" maxlength="255"
                                         class="w-full border p-3 rounded focus:outline-none focus:border-primary bg-white" />
-                                    @error('subject') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                                    @error('subject')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
                                 <div>
                                     <label for="contact-phone" class="sr-only">Phone number</label>
-                                    <input id="contact-phone" type="text" name="phone" value="{{ old('phone', auth()->user()?->mobile) }}" placeholder="Phone No" maxlength="30"
+                                    <input id="contact-phone" type="text" name="phone"
+                                        value="{{ old('phone', auth()->user()?->mobile) }}" placeholder="Phone No"
+                                        maxlength="30"
                                         class="w-full border p-3 rounded focus:outline-none focus:border-primary bg-white" />
-                                    @error('phone') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                                    @error('phone')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
                             </div>
                             <div>
                                 <label for="contact-message" class="sr-only">Message</label>
                                 <textarea id="contact-message" name="message" placeholder="Write your message here..." maxlength="5000"
                                     class="w-full border p-3 rounded h-48 focus:outline-none focus:border-primary bg-white" required>{{ old('message') }}</textarea>
-                                @error('message') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                                @error('message')
+                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             <button type="submit"
