@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ([['admin@demo.test', 'Demo Admin', 'ADM', '081200000001'], ['staff@demo.test', 'Demo Staff', 'STF', '081200000002']] as [$email, $name, $role, $mobile]) {
             if (! User::where('email', $email)->exists()) {
-                User::forceCreate(['email' => $email, 'name' => $name, 'utype' => $role, 'mobile' => $mobile, 'password' => bcrypt($password)]);
+                User::forceCreate(['email' => $email, 'name' => $name, 'utype' => $role, 'mobile' => $mobile, 'password' => bcrypt($password), 'email_verified_at' => now()]);
                 $this->command?->warn("Akun {$email} dibuat, password: {$password}");
             }
         }

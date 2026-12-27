@@ -75,10 +75,14 @@
                                 class="fa-solid fa-magnifying-glass"></i></button>
                         <div
                             class="absolute right-0 mt-2 w-64 bg-white border shadow-lg p-3 rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
-                            <form class="flex">
-                                <input type="text" placeholder="Search..."
+                            <form action="{{ route('shop.index') }}" method="GET" role="search" class="flex">
+                                <input type="search" name="search"
+                                    value="{{ request()->routeIs('shop.index') ? request('search') : '' }}"
+                                    placeholder="Cari produk..." aria-label="Cari produk" required
                                     class="w-full border p-2 text-sm outline-none focus:border-primary" />
-                                <button class="p-2 text-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+                                <button type="submit" aria-label="Cari" class="p-2 text-primary">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </button>
                             </form>
                         </div>
                     </div>
@@ -227,7 +231,9 @@
 
             <div class="pb-2">
                 <form action="{{ route('shop.index') }}" method="GET" class="relative">
-                    <input type="text" name="q" placeholder="Search for products..."
+                    <input type="text" name="search"
+                        value="{{ request()->routeIs('shop.index') ? request('search') : '' }}"
+                        placeholder="Search for products..."
                         class="w-full bg-gray-100 border-none px-4 py-2.5 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:bg-white transition-all outline-none">
                     <button type="submit"
                         class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary">

@@ -13,32 +13,32 @@ Toko Sports & Outdoor adalah aplikasi e-commerce perlengkapan olahraga, sepeda, 
 
 ### Desktop
 
-![Preview desktop halaman utama](public/preview-desktop.png)
+![Preview desktop halaman utama](public/reviews/preview-desktop.jpeg)
 
 <details>
 <summary>Lihat tampilan toko dan panel admin</summary>
 
 <p>
-  <img src="public/preview-desktop-2.png" alt="Katalog produk dan filter" width="49%">
-  <img src="public/preview-desktop-3.png" alt="Detail produk dengan pilihan varian" width="49%">
+  <img src="public/reviews/preview-desktop-2.png" alt="Katalog produk dan filter" width="49%">
+  <img src="public/reviews/preview-desktop-3.png" alt="Detail produk dengan pilihan varian" width="49%">
 </p>
 <p>
-  <img src="public/preview-desktop-4.png" alt="Pengelolaan produk di panel admin" width="49%">
-  <img src="public/preview-desktop-5.png" alt="Laporan penjualan" width="49%">
+  <img src="public/reviews/preview-desktop-4.png" alt="Pengelolaan produk di panel admin" width="49%">
+  <img src="public/reviews/preview-desktop-5.png" alt="Laporan penjualan" width="49%">
 </p>
 </details>
 
 ### Mobile
 
-<img src="public/preview-mobile-1.png" alt="Halaman utama pada tampilan mobile" width="220">
+<img src="public/reviews/preview-mobile-1.png" alt="Halaman utama pada tampilan mobile" width="220">
 
 <details>
 <summary>Lihat alur belanja mobile</summary>
 
 <p>
-  <img src="public/preview-mobile-2.png" alt="Detail produk" width="30%">
-  <img src="public/preview-mobile-3.png" alt="Keranjang belanja" width="30%">
-  <img src="public/preview-mobile-4.png" alt="Status pesanan dan resi" width="30%">
+  <img src="public/reviews/preview-mobile-2.png" alt="Detail produk" width="30%">
+  <img src="public/reviews/preview-mobile-3.png" alt="Keranjang belanja" width="30%">
+  <img src="public/reviews/preview-mobile-4.png" alt="Status pesanan dan resi" width="30%">
 </p>
 </details>
 
